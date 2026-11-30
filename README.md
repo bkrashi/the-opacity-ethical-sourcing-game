@@ -24,17 +24,21 @@ The course keeps returning to one hard idea: **verifiable evidence that does not
 
 ## How to play (prototype)
 
-1. Click a supplier in the chain. Tier 1 is visible; deeper tiers appear only when you **trace** them.
-2. Spend review days on tools. Each tool reveals a clue (red, green or grey).
-3. Watch for **Opacity moves**. They add suppliers, fake evidence or block tools.
-4. Give each supplier a verdict: **Clear**, **Remediate** (engage and fix) or **Exclude**.
-5. Submit your ruling. The debrief scores you on accuracy *and* on consequences, then maps each moment back to a course week.
+The supply chain is a **3D world**. Suppliers you haven't found yet are hidden in violet fog (The Opacity). A **Next step** box always tells you what to do.
+
+1. **Explore.** Click a building (drag to rotate, scroll to zoom). Use **⛓ Follow the paperwork** to clear the fog and reveal the next tier.
+2. **Investigate.** Each tool is a course technology and costs review days: satellite beam, ownership check, worker interviews, private (zero-knowledge) proof, content-credential check.
+3. **Survive The Opacity.** As days pass it strikes back: a deepfaked audit, a shell company that rises out of the fog, blocked auditors, a relabelled origin.
+4. **Decide.** Mark each supplier **Clear**, **Remediate** (keep, but fix it) or **Exclude**.
+5. **Debrief.** You get a grade, the consequences of your choices, and the course week behind every mechanic.
+
+Tip for class: add `?demo` to the URL to watch the game play its first moves by itself.
 
 ## Repo contents
 
 | Path | What it is |
 |---|---|
-| [`index.html`](index.html), [`js/`](js/), [`css/`](css/) | Playable prototype of one level |
+| [`index.html`](index.html), [`js/`](js/), [`css/`](css/) | Playable 3D prototype of one level (`js/world.js` = 3D scene, `js/game.js` = rules, `js/scenario.js` = data) |
 | [`docs/game-design.md`](docs/game-design.md) | Full design: loop, tools, Opacity moves, scoring, multi-level campaign |
 | [`docs/course-map.md`](docs/course-map.md) | Every course week mapped to a mechanic or level |
 | [`docs/ideas-backlog.md`](docs/ideas-backlog.md) | Other game concepts considered for the joint class project |

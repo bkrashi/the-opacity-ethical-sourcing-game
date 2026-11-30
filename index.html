@@ -12,53 +12,58 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <header>
+  <div id="stage" aria-label="3D map of the supply chain. Drag to rotate, scroll to zoom, click a building to select it."></div>
+  <div id="labels"></div>
+
+  <header class="hud">
     <div class="brand">
-      <img src="assets/logo.svg" width="40" height="40" alt="">
-      <div>
-        <h1>The <span>Opacity</span></h1>
-        <p class="tag">An ethical-sourcing investigation game · Level 5 prototype · all companies fictional</p>
-      </div>
+      <img src="assets/logo.svg" width="38" height="38" alt="">
+      <div><h1>The <span>Opacity</span></h1><p class="tag">An ethical-sourcing investigation</p></div>
     </div>
-    <div class="hud">
-      <div class="days"><small>Review days left</small><b id="days">14</b><div class="bar"><div id="days-bar"></div></div></div>
-      <div class="adversary"><small>◐ The Opacity</small><b id="adversary-count"></b></div>
+    <div class="meters">
+      <div class="meter"><small>Review days</small><div class="row"><b id="days">14</b><div id="pips"></div></div></div>
+      <div class="meter haze"><small>The Opacity's moves</small><div id="moves"></div></div>
+    </div>
+    <div class="actions">
       <button id="how">How to play</button>
       <button id="submit" class="primary">Submit ruling</button>
     </div>
   </header>
 
-  <section id="help" hidden>
-    <p><b>Goal:</b> a shipment of EV battery packs is detained. Find out which suppliers are clean before the review window closes.</p>
-    <ol>
-      <li>Click a supplier. Use tools to collect evidence. Each tool costs review days.</li>
-      <li><b>Traceability ledger</b> reveals the next tier upstream. Risks you never discover count against you.</li>
-      <li>The Opacity fights back as days pass: fake evidence, shell companies, blocked auditors.</li>
-      <li>Give each supplier a verdict: <b>Clear</b>, <b>Remediate</b> (engage and fix) or <b>Exclude</b>. Think about who pays for each choice.</li>
-      <li>Press <b>Submit ruling</b> (or run out of days) for the debrief.</li>
-    </ol>
-  </section>
+  <div id="adversary-banner" role="status"></div>
+  <div id="toast" role="status"></div>
 
-  <div id="adversary-banner"></div>
+  <aside id="coach" class="panel" aria-live="polite"></aside>
 
-  <main>
-    <section id="chain" aria-label="Supply chain"></section>
-    <aside id="inspector" aria-label="Selected supplier"></aside>
-  </main>
+  <aside id="inspector" class="panel" aria-label="Selected supplier"></aside>
 
-  <section class="logwrap">
-    <h4>Case log</h4>
+  <nav id="strip" aria-label="Suppliers found so far"></nav>
+
+  <div id="logbox" class="panel">
+    <button id="logtoggle">Case log ▾</button>
     <ul id="log"></ul>
+  </div>
+
+  <section id="intro" class="overlay">
+    <div class="card intro">
+      <img src="assets/logo.svg" width="64" height="64" alt="">
+      <h2>The <span>Opacity</span></h2>
+      <p class="lead">A shipment of EV battery packs is stuck at the border. Somewhere upstream, hidden in the fog, there may be <b>forced labour</b>. You have <b>14 days</b> to find out.</p>
+      <div class="how3">
+        <div><span>1</span><b>Explore</b><p>Click a building. Use <b>⛓ Follow the paperwork</b> to clear the fog and reveal deeper suppliers.</p></div>
+        <div><span>2</span><b>Investigate</b><p>Each tool is a real technology from class: satellites, ownership checks, worker interviews, private proofs. Each costs days.</p></div>
+        <div><span>3</span><b>Decide</b><p>Mark each supplier <b class="c-clear">Clear</b>, <b class="c-rem">Remediate</b> or <b class="c-exc">Exclude</b>. Watch out: <b class="c-haze">The Opacity</b> fights back with fakes and shell companies.</p></div>
+      </div>
+      <button id="begin" class="primary big">Start investigation →</button>
+      <p class="fine">Drag to rotate · scroll to zoom · a <b>Next step</b> box always tells you what to do. All companies are fictional.</p>
+    </div>
   </section>
 
-  <section id="debrief" hidden></section>
+  <section id="debrief" class="overlay" hidden></section>
 
-  <footer>
-    Built for <i>Beyond the Brand: Harnessing Emerging Technology in Ethical Sourcing</i> (NYU SPS, Fall 2026) ·
-    <a href="https://github.com/bkrashi/the-opacity-ethical-sourcing-game">Source &amp; design docs</a> · Teaching model, not an enforcement simulator.
-  </footer>
-
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
   <script src="js/scenario.js"></script>
+  <script src="js/world.js"></script>
   <script src="js/game.js"></script>
 </body>
 </html>

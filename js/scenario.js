@@ -9,12 +9,18 @@ window.SCENARIO = {
   reviewDays: 14,
 
   tools: {
-    trace:  { name: "Traceability ledger", cost: 1, week: "Weeks 7, 9", icon: "⛓" },
-    entity: { name: "Entity resolution", cost: 1, week: "Weeks 7, 10", icon: "◎" },
-    sat:    { name: "Satellite imagery", cost: 2, week: "Week 4", icon: "⊙" },
-    ilo:    { name: "Worker voice / ILO indicators", cost: 2, week: "Weeks 3, 7", icon: "✚" },
-    zkp:    { name: "Zero-knowledge proof request", cost: 1, week: "Week 10", icon: "∅" },
-    c2pa:   { name: "Content credentials (C2PA)", cost: 1, week: "Week 13", icon: "✓" }
+    trace:  { label: "Follow the paperwork", name: "Traceability ledger", cost: 1, week: "Weeks 7, 9", icon: "⛓",
+              desc: "Reads the supplier's records to reveal who supplies THEM. This is how you go deeper into the fog." },
+    entity: { label: "Who owns it?", name: "Entity resolution", cost: 1, week: "Weeks 7, 10", icon: "◎",
+              desc: "Maps owners, directors and addresses. Catches shell companies and links to listed entities." },
+    sat:    { label: "Look from space", name: "Satellite imagery", cost: 2, week: "Week 4", icon: "⊙",
+              desc: "Checks whether the site exists and matches what it claims. Can't be blocked, but can't see inside." },
+    ilo:    { label: "Talk to workers", name: "Worker voice / ILO indicators", cost: 2, week: "Weeks 3, 7", icon: "✚",
+              desc: "Interviews workers for forced-labour indicators. The strongest evidence, if you're allowed in." },
+    zkp:    { label: "Ask for a private proof", name: "Zero-knowledge proof", cost: 1, week: "Week 10", icon: "∅",
+              desc: "Supplier proves it is NOT on the restricted list without opening its books. Proves only that one claim." },
+    c2pa:   { label: "Is the evidence real?", name: "Content credentials (C2PA)", cost: 1, week: "Week 13", icon: "✓",
+              desc: "Checks whether submitted photos and audits are authentic or AI-generated." }
   },
 
   verdicts: {
@@ -22,10 +28,15 @@ window.SCENARIO = {
     remediate: "Remediate",
     exclude: "Exclude"
   },
+  verdictHelp: {
+    clear: "Safe. Keep buying.",
+    remediate: "Keep them, but fix the problem together.",
+    exclude: "Cut them out of the chain."
+  },
 
   nodes: {
     kestrel: {
-      name: "Kestrel Assembly Co.", tier: 1, role: "Battery pack assembly", place: "Monterrey, Mexico",
+      name: "Kestrel Assembly Co.", kind: "assembly", pos: [6.5, 0], tier: 1, role: "Battery pack assembly", place: "Monterrey, Mexico",
       visible: true, children: ["harbor"], truth: "clear",
       why: "A real, audited assembly plant. The risk is upstream, not here.",
       clues: {
@@ -38,7 +49,7 @@ window.SCENARIO = {
       }
     },
     harbor: {
-      name: "Harbor Cell Tech", tier: 2, role: "Battery cell manufacturing", place: "Hai Phong, Vietnam",
+      name: "Harbor Cell Tech", kind: "cells", pos: [2, -1.4], tier: 2, role: "Battery cell manufacturing", place: "Hai Phong, Vietnam",
       visible: false, children: ["redline", "silvergate"], truth: "exclude",
       why: "Cells were finished here but made largely from components shipped in by an affiliate of a listed entity. Classic transshipment.",
       clues: {
@@ -51,7 +62,7 @@ window.SCENARIO = {
       }
     },
     redline: {
-      name: "Redline Materials", tier: 3, role: "Cathode refining", place: "Region X (restricted access)",
+      name: "Redline Materials", kind: "refinery", pos: [-2.6, -2.4], tier: 3, role: "Cathode refining", place: "Region X (restricted access)",
       visible: false, children: ["lualaba", "altiplano"], truth: "exclude",
       why: "Workers arrive through a state-run labor transfer program. State-imposed forced labor can't be audited away, so remediation is not an option.",
       clues: {
@@ -64,7 +75,7 @@ window.SCENARIO = {
       }
     },
     silvergate: {
-      name: "Silvergate Graphite", tier: 3, role: "Anode graphite", place: "Minas Gerais, Brazil",
+      name: "Silvergate Graphite", kind: "mine", pos: [-2.6, 2], tier: 3, role: "Anode graphite", place: "Minas Gerais, Brazil",
       visible: false, children: [], truth: "clear",
       why: "Clean, well-documented supplier. Over-flagging it would cost the brand a good source.",
       clues: {
@@ -77,7 +88,7 @@ window.SCENARIO = {
       }
     },
     lualaba: {
-      name: "Lualaba Hills Cooperative", tier: 4, role: "Artisanal cobalt mining", place: "Lualaba, DRC",
+      name: "Lualaba Hills Cooperative", kind: "pits", pos: [-7.2, -3.2], tier: 4, role: "Artisanal cobalt mining", place: "Lualaba, DRC",
       visible: false, children: [], truth: "remediate",
       why: "Child-labor risk is real, but these miners depend on the income. Engaging (formalization, school support, buying at fair prices) beats cutting them off.",
       clues: {
@@ -90,7 +101,7 @@ window.SCENARIO = {
       }
     },
     altiplano: {
-      name: "Altiplano Brine S.A.", tier: 4, role: "Lithium brine extraction", place: "Salt flats, South America",
+      name: "Altiplano Brine S.A.", kind: "brine", pos: [-7.2, 1.2], tier: 4, role: "Lithium brine extraction", place: "Salt flats, South America",
       visible: false, children: [], truth: "remediate",
       why: "No forced labor, but the operation draws water that local communities and wetlands depend on. That's an ESG issue to fix, not a reason to cut.",
       clues: {
@@ -104,7 +115,7 @@ window.SCENARIO = {
     },
     // Spawned by the Sybil Opacity move:
     bluefin: {
-      name: "Bluefin Trading Ltd.", tier: 2, role: "\"Alternative\" cell source", place: "Free-trade zone",
+      name: "Bluefin Trading Ltd.", kind: "shell", pos: [2, 2.8], tier: 2, role: "\"Alternative\" cell source", place: "Free-trade zone",
       visible: false, spawned: true, children: [], truth: "exclude",
       why: "A shell set up weeks ago to replace Harbor on paper. Same director, same goods, new name. A Sybil identity.",
       clues: {
