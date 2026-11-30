@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Final Boss: The Opacity · Ethical Sourcing Game</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <div>
+      <h1>FINAL BOSS: <span>THE OPACITY</span></h1>
+      <p class="tag">An ethical-sourcing investigation game · Level 5 prototype · all companies fictional</p>
+    </div>
+    <div class="hud">
+      <div class="days"><small>Review days left</small><b id="days">14</b><div class="bar"><div id="days-bar"></div></div></div>
+      <div class="boss"><small>☠ The Opacity</small><b id="boss-hp"></b></div>
+      <button id="how">How to play</button>
+      <button id="submit" class="primary">Submit ruling</button>
+    </div>
+  </header>
+
+  <section id="help" hidden>
+    <p><b>Goal:</b> a shipment of EV battery packs is detained. Find out which suppliers are clean before the review window closes.</p>
+    <ol>
+      <li>Click a supplier. Use tools to collect evidence. Each tool costs review days.</li>
+      <li><b>Traceability ledger</b> reveals the next tier upstream. Risks you never discover count against you.</li>
+      <li>The Opacity fights back as days pass: fake evidence, shell companies, blocked auditors.</li>
+      <li>Give each supplier a verdict: <b>Clear</b>, <b>Remediate</b> (engage and fix) or <b>Exclude</b>. Think about who pays for each choice.</li>
+      <li>Press <b>Submit ruling</b> (or run out of days) for the debrief.</li>
+    </ol>
+  </section>
+
+  <div id="boss-banner"></div>
+
+  <main>
+    <section id="chain" aria-label="Supply chain"></section>
+    <aside id="inspector" aria-label="Selected supplier"></aside>
+  </main>
+
+  <section class="logwrap">
+    <h4>Case log</h4>
+    <ul id="log"></ul>
+  </section>
+
+  <section id="debrief" hidden></section>
+
+  <footer>
+    Built for <i>Beyond the Brand: Harnessing Emerging Technology in Ethical Sourcing</i> (NYU SPS, Fall 2026) ·
+    <a href="https://github.com/bkrashi/final-boss-ethical-sourcing-game">Source &amp; design docs</a> · Teaching model, not an enforcement simulator.
+  </footer>
+
+  <script src="js/scenario.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
