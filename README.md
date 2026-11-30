@@ -1,12 +1,12 @@
-# Final Boss: The Opacity
+# The Opacity
 
 **A gamified experience for _Beyond the Brand: Harnessing Emerging Technology in Ethical Sourcing_ (NYU SPS GLOB1-GC 2620, Fall 2026).**
 
 You are an import-review team. A shipment of battery packs is sitting at the border. Somewhere upstream, hidden behind tiers of suppliers, are forced labor, a shell company and a refinery nobody has seen. You have a limited review window and a toolkit made of the emerging technologies from this course: traceability ledgers, entity resolution, satellite imagery, worker-voice interviews, zero-knowledge proofs and content credentials (C2PA).
 
-The **Final Boss** is not a person. It is **The Opacity**: the system-level ability of a supply chain to hide. Every few days it fights back with a move taken straight from the syllabus: a deepfaked audit, a Sybil supplier, a counter-policy that blocks auditors, a transshipment relabel.
+The adversary is not a person. It is **The Opacity**: the system-level ability of a supply chain to hide. Every few days it fights back with a move taken straight from the syllabus: a deepfaked audit, a Sybil supplier, a counter-policy that blocks auditors, a transshipment relabel.
 
-▶ **Playable prototype:** https://bkrashi.github.io/final-boss-ethical-sourcing-game/ (or open `index.html` locally; no build step)
+▶ **Playable prototype:** https://bkrashi.github.io/the-opacity-ethical-sourcing-game/ (or open `index.html` locally; no build step)
 
 > All companies in the game are **fictional**. The mechanics are a teaching model, not an enforcement simulator. Real-world references come from the course syllabus and are cited in [docs/course-map.md](docs/course-map.md).
 
@@ -26,7 +26,7 @@ The course keeps returning to one hard idea: **verifiable evidence that does not
 
 1. Click a supplier in the chain. Tier 1 is visible; deeper tiers appear only when you **trace** them.
 2. Spend review days on tools. Each tool reveals a clue (red, green or grey).
-3. Watch for **boss moves**. They add suppliers, fake evidence or block tools.
+3. Watch for **Opacity moves**. They add suppliers, fake evidence or block tools.
 4. Give each supplier a verdict: **Clear**, **Remediate** (engage and fix) or **Exclude**.
 5. Submit your ruling. The debrief scores you on accuracy *and* on consequences, then maps each moment back to a course week.
 
@@ -34,18 +34,18 @@ The course keeps returning to one hard idea: **verifiable evidence that does not
 
 | Path | What it is |
 |---|---|
-| [`index.html`](index.html), [`js/`](js/), [`css/`](css/) | Playable prototype of one boss fight |
-| [`docs/game-design.md`](docs/game-design.md) | Full design: loop, tools, boss moves, scoring, multi-level campaign |
+| [`index.html`](index.html), [`js/`](js/), [`css/`](css/) | Playable prototype of one level |
+| [`docs/game-design.md`](docs/game-design.md) | Full design: loop, tools, Opacity moves, scoring, multi-level campaign |
 | [`docs/course-map.md`](docs/course-map.md) | Every course week mapped to a mechanic or level |
 | [`docs/ideas-backlog.md`](docs/ideas-backlog.md) | Other game concepts considered for the joint class project |
 | [`docs/prior-work.md`](docs/prior-work.md) | My earlier course builds and how they plug in as levels |
 | [`docs/roadmap.md`](docs/roadmap.md) | Plan for moving into the shared lab repo |
-| [`CONTRIBUTING.md`](CONTRIBUTING.md) | How classmates can add a level, tool or boss move |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | How classmates can add a level, tool or Opacity move |
 | [`AI_USAGE.md`](AI_USAGE.md) | Generative AI attribution, as the syllabus requires |
 
 ## Joint class project
 
-This is my personal starting repo. The ideas will be moved into the shared lab repo, [Ethical-Tech-CoLab/final-boss-fall-2026](https://github.com/Ethical-Tech-CoLab/final-boss-fall-2026), when it opens in class. The design is built so **each student can own one level or one boss move** (see [CONTRIBUTING.md](CONTRIBUTING.md)).
+This is my personal starting repo. The ideas will be moved into the shared lab repo, [Ethical-Tech-CoLab/final-boss-fall-2026](https://github.com/Ethical-Tech-CoLab/final-boss-fall-2026), when it opens in class. The design is built so **each student can own one level or one Opacity move** (see [CONTRIBUTING.md](CONTRIBUTING.md)).
 
 ## Run locally
 

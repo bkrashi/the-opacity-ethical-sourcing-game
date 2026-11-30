@@ -55,19 +55,19 @@
       ns.evidence.forEach((e) => {
         if (e.fake && !e.exposed) {
           e.exposed = true;
-          const mv = S.bossMoves.find((m) => m.id === e.fake);
+          const mv = S.adversaryMoves.find((m) => m.id === e.fake);
           log(`✓ ${mv.exposed}`, "red");
         }
       });
     }
 
-    runBoss();
+    runAdversary();
     if (state.daysLeft <= 0) endGame("The review window has closed.");
     render();
   }
 
-  function runBoss() {
-    for (const mv of S.bossMoves) {
+  function runAdversary() {
+    for (const mv of S.adversaryMoves) {
       if (state.firedMoves.includes(mv.id) || state.spent < mv.atDay) continue;
       state.firedMoves.push(mv.id);
       const t = state.nodes[mv.target];
@@ -81,13 +81,13 @@
       } else if (mv.apply === "evidence") {
         t.evidence.push({ tool: "submitted", s: mv.evidence.s, t: mv.evidence.t });
       }
-      log(`☠ <b>THE OPACITY: ${mv.name}</b> (${mv.week}). ${mv.text}`, "boss");
-      showBossBanner(mv);
+      log(`☠ <b>THE OPACITY: ${mv.name}</b> (${mv.week}). ${mv.text}`, "adversary");
+      showAdversaryBanner(mv);
     }
   }
 
-  function showBossBanner(mv) {
-    const b = $("#boss-banner");
+  function showAdversaryBanner(mv) {
+    const b = $("#adversary-banner");
     b.innerHTML = `<span class="skull">☠</span><div><b>${mv.name}</b><br>${mv.text}</div>`;
     b.classList.remove("show");
     void b.offsetWidth;
@@ -155,7 +155,7 @@
   function render() {
     $("#days").textContent = state.daysLeft;
     $("#days-bar").style.width = (state.daysLeft / S.reviewDays) * 100 + "%";
-    $("#boss-hp").textContent = `${state.firedMoves.length}/${S.bossMoves.length} moves played`;
+    $("#adversary-count").textContent = `${state.firedMoves.length}/${S.adversaryMoves.length} moves played`;
 
     // chain
     const tiers = {};
@@ -235,7 +235,7 @@
         <h4>The course behind the game</h4>
         <ul class="weeks">
           ${Object.values(S.tools).map((t) => `<li>${t.icon} <b>${t.name}</b>: ${t.week}</li>`).join("")}
-          ${S.bossMoves.map((m) => `<li>☠ <b>${m.name}</b>: ${m.week}</li>`).join("")}
+          ${S.adversaryMoves.map((m) => `<li>☠ <b>${m.name}</b>: ${m.week}</li>`).join("")}
         </ul>
         <button id="again" class="primary">Play again</button>
       </div>`;

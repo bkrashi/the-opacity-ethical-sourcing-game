@@ -1,9 +1,9 @@
 # Ideas backlog for the joint class project
 
-Concepts considered for the shared "final boss" game. Classmates: add yours below with a short pitch and the weeks it covers.
+Concepts considered for the shared class game. Classmates: add yours below with a short pitch and the weeks it covers.
 
-## 1. Final Boss: The Opacity ⭐ (prototyped in this repo)
-Investigation game. The supply chain hides; the player uses emerging tech to see through it while the boss fights back. **Weeks 2–13.**
+## 1. The Opacity ⭐ (prototyped in this repo)
+Investigation game. The supply chain hides; the player uses emerging tech to see through it while The Opacity fights back. **Weeks 2–13.**
 
 ## 2. Proving a Negative
 A puzzle game where you must convince a customs officer you are *not* linked to anyone on a list, without revealing your supplier book. Mechanic: build a zero-knowledge "proof" by answering challenge rounds correctly. **Week 10.**
@@ -25,4 +25,4 @@ Strategy sim: invest in fusion, recycling or new mining. Scarcity choices raise 
 
 ## How these fit together
 
-Ideas 2, 3, 4, 6 can become **boss moves or mini-levels inside idea 1**, so the class ends up with one shared game rather than seven separate ones. See [roadmap.md](roadmap.md).
+Ideas 2, 3, 4, 6 can become **Opacity moves or mini-levels inside idea 1**, so the class ends up with one shared game rather than seven separate ones. See [roadmap.md](roadmap.md).

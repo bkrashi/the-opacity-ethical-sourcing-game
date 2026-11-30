@@ -1,4 +1,4 @@
-# Game design: Final Boss: The Opacity
+# Game design: The Opacity
 
 ## One-line pitch
 
@@ -9,13 +9,13 @@ A turn-based investigation game where the class uses emerging technologies to se
 1. **Teach the course's central tension:** evidence vs. opacity, and compliance vs. unintended consequences.
 2. **Every mechanic maps to a syllabus week.** No mechanic exists only for fun.
 3. **Playable in 10–15 minutes** in class, on a projector, with the room voting on moves.
-4. **Modular:** each student can build one level, tool or boss move.
+4. **Modular:** each student can build one level, tool or Opacity move.
 5. **Honest:** fictional companies, real concepts, clearly labelled as a teaching model.
 
 ## Core loop
 
 ```
-pick a supplier → spend days on a tool → read the clue → boss may move → repeat
+pick a supplier → spend days on a tool → read the clue → The Opacity may move → repeat
                                                      ↓
                               days run out or you submit → verdicts → debrief
 ```
@@ -38,7 +38,7 @@ pick a supplier → spend days on a tool → read the clue → boss may move →
 | Zero-knowledge proof request | 1 day | Supplier proves "not affiliated with any listed entity" without revealing its books | Proves only the claim asked; new shells aren't listed yet | 10 |
 | Content credentials (C2PA) | 1 day | Whether submitted photos and audits are authentic | Only works on evidence that was signed | 13 |
 
-## Boss moves (The Opacity)
+## Opacity moves (the adversary)
 
 Triggered as days are spent. Each is a real adversarial pattern from the syllabus.
 
@@ -58,7 +58,7 @@ Each supplier gets **Clear**, **Remediate** or **Exclude**.
 - Risky supplier you never discovered: **−10** (the cost of not going deep).
 - Special consequence: **Excluding** an artisanal mining co-op that should be **remediated** triggers a "cut and run" consequence: the miners sell to unmonitored buyers and the harm moves out of sight.
 
-The debrief shows what was really true at each node, which boss moves you beat, and the course week behind each lesson.
+The debrief shows what was really true at each node, which Opacity moves you beat, and the course week behind each lesson.
 
 ## Full campaign (for the joint class project)
 
@@ -73,8 +73,8 @@ The prototype is **Level 5**. The full campaign walks the semester:
 | 5 | **The Opacity** (prototype) | EV battery pack | Forced labor + emissions, traceability, ZK | 7–10 |
 | 6 | Byzantine Suppliers | Multi-brand consortium | Consensus, reputation, Sybil resistance | 11–12 |
 | 7 | Deepfake Desk | Any | Disinformation, C2PA, provenance | 13 |
-| Final | **Final Boss** | All of the above | The class plays together; each team holds one tool | 14 |
+| Final | **The Final Level** | All of the above | The class plays together; each team holds one tool | 14 |
 
-### Multiplayer idea for the Final Boss level
+### Multiplayer idea for the final level
 
-Each team in the class holds **one tool only** (ledger team, satellite team, ZK team...). No single team can win. Teams must share evidence, and the boss can inject one fake message into the shared channel per round. This turns the Byzantine Generals problem (Week 12) into something the room experiences directly.
+Each team in the class holds **one tool only** (ledger team, satellite team, ZK team...). No single team can win. Teams must share evidence, and The Opacity can inject one fake message into the shared channel per round. This turns the Byzantine Generals problem (Week 12) into something the room experiences directly.

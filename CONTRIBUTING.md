@@ -6,7 +6,7 @@ Thanks for helping build the class game. No coding experience needed for most co
 
 1. **Pitch an idea:** add a section to [`docs/ideas-backlog.md`](docs/ideas-backlog.md) with a short pitch and the course weeks it covers.
 2. **Write a supplier:** add a node to `js/scenario.js`. Give it a fictional name, a tier, a true verdict and one clue per tool.
-3. **Design a boss move:** add an entry to `bossMoves` in `js/scenario.js` with when it fires and what it changes.
+3. **Design an Opacity move:** add an entry to `adversaryMoves` in `js/scenario.js` with when it fires and what it changes.
 4. **Add a tool:** describe it in [`docs/game-design.md`](docs/game-design.md) with its cost, what it reveals and its limitation.
 
 ## Rules for content

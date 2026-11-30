@@ -1,5 +1,5 @@
 // Scenario data for Level 5: "The Opacity". All companies are FICTIONAL.
-// To add a supplier or boss move, edit this file (see CONTRIBUTING.md).
+// To add a supplier or Opacity move, edit this file (see CONTRIBUTING.md).
 // Clue signal: "red" = risk indicator, "green" = reassuring, "grey" = inconclusive.
 
 window.SCENARIO = {
@@ -102,7 +102,7 @@ window.SCENARIO = {
         c2pa: { s: "green", t: "Environmental report carries valid credentials." }
       }
     },
-    // Spawned by the Sybil boss move:
+    // Spawned by the Sybil Opacity move:
     bluefin: {
       name: "Bluefin Trading Ltd.", tier: 2, role: "\"Alternative\" cell source", place: "Free-trade zone",
       visible: false, spawned: true, children: [], truth: "exclude",
@@ -118,8 +118,8 @@ window.SCENARIO = {
     }
   },
 
-  // Boss moves fire once the player has spent at least `atDay` days.
-  bossMoves: [
+  // Opacity moves fire once the player has spent at least `atDay` days.
+  adversaryMoves: [
     {
       id: "deepfake", atDay: 2, name: "Deepfake audit", week: "Week 13",
       text: "Redline Materials submits a glowing social audit with photos of happy workers and open gates.",

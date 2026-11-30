@@ -2,7 +2,7 @@
 
 ## Phase 0: personal repo (this one) ✅
 - [x] Concept, course map, ideas backlog
-- [x] Playable prototype of one boss fight (Level 5)
+- [x] Playable prototype of one level (Level 5)
 - [x] Project startup files: README, LICENSE, CONTRIBUTING, Code of Conduct, AI usage
 
 ## Phase 1: move into the lab repo
@@ -19,14 +19,14 @@ final-boss-fall-2026/
 ├── game/                the shared playable build
 │   ├── levels/          one file per level (one owner each)
 │   ├── tools/           one file per tool
-│   └── boss/            one file per boss move
+│   └── opacity/         one file per Opacity move
 └── docs/                course map, sources, AI usage
 ```
 
 ## Phase 2: build together
-- [ ] Split levels and boss moves across students (one owner each)
+- [ ] Split levels and Opacity moves across students (one owner each)
 - [ ] Move scenario data out of code into one file per level
-- [ ] Add the multiplayer Final Boss level (each team holds one tool)
+- [ ] Add the multiplayer final level (each team holds one tool)
 - [ ] Add a "sources" panel: every real-world reference cited
 
 ## Phase 3: final presentation (Week 14, Dec 14)
