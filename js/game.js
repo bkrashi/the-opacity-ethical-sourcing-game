@@ -81,14 +81,14 @@
       } else if (mv.apply === "evidence") {
         t.evidence.push({ tool: "submitted", s: mv.evidence.s, t: mv.evidence.t });
       }
-      log(`☠ <b>THE OPACITY: ${mv.name}</b> (${mv.week}). ${mv.text}`, "adversary");
+      log(`◐ <b>THE OPACITY: ${mv.name}</b> (${mv.week}). ${mv.text}`, "adversary");
       showAdversaryBanner(mv);
     }
   }
 
   function showAdversaryBanner(mv) {
     const b = $("#adversary-banner");
-    b.innerHTML = `<span class="skull">☠</span><div><b>${mv.name}</b><br>${mv.text}</div>`;
+    b.innerHTML = `<span class="skull">◐</span><div><b>${mv.name}</b><br>${mv.text}</div>`;
     b.classList.remove("show");
     void b.offsetWidth;
     b.classList.add("show");
@@ -175,7 +175,7 @@
         const card = document.createElement("button");
         card.className = "node" + (state.selected === id ? " sel" : "") + (n.spawned ? " spawned" : "");
         card.innerHTML = `<div class="nname">${n.name}</div><div class="nrole">${n.role}</div><div class="nplace">${n.place}</div>
-          <div class="nfoot"><span class="pill">${ns.used.size} checks</span>${reds ? `<span class="pill red">${reds} risk</span>` : ""}${ns.verdict ? `<span class="pill v-${ns.verdict}">${S.verdicts[ns.verdict]}</span>` : ""}</div>`;
+          <div class="nfoot"><span class="pill">${ns.used.size} ${ns.used.size === 1 ? "check" : "checks"}</span>${reds ? `<span class="pill red">${reds} risk</span>` : ""}${ns.verdict ? `<span class="pill v-${ns.verdict}">${S.verdicts[ns.verdict]}</span>` : ""}</div>`;
         card.onclick = () => { state.selected = id; render(); };
         col.appendChild(card);
       });
@@ -235,7 +235,7 @@
         <h4>The course behind the game</h4>
         <ul class="weeks">
           ${Object.values(S.tools).map((t) => `<li>${t.icon} <b>${t.name}</b>: ${t.week}</li>`).join("")}
-          ${S.adversaryMoves.map((m) => `<li>☠ <b>${m.name}</b>: ${m.week}</li>`).join("")}
+          ${S.adversaryMoves.map((m) => `<li>◐ <b>${m.name}</b>: ${m.week}</li>`).join("")}
         </ul>
         <button id="again" class="primary">Play again</button>
       </div>`;

@@ -11,7 +11,7 @@ window.SCENARIO = {
   tools: {
     trace:  { name: "Traceability ledger", cost: 1, week: "Weeks 7, 9", icon: "⛓" },
     entity: { name: "Entity resolution", cost: 1, week: "Weeks 7, 10", icon: "◎" },
-    sat:    { name: "Satellite imagery", cost: 2, week: "Week 4", icon: "🛰" },
+    sat:    { name: "Satellite imagery", cost: 2, week: "Week 4", icon: "⊙" },
     ilo:    { name: "Worker voice / ILO indicators", cost: 2, week: "Weeks 3, 7", icon: "✚" },
     zkp:    { name: "Zero-knowledge proof request", cost: 1, week: "Week 10", icon: "∅" },
     c2pa:   { name: "Content credentials (C2PA)", cost: 1, week: "Week 13", icon: "✓" }
