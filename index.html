@@ -21,14 +21,14 @@
       <div><h1>The <span>Opacity</span></h1><p class="tag">An ethical-sourcing investigation</p></div>
     </div>
     <div class="meters">
-      <div class="meter"><small>Round</small><div id="roundm"></div></div>
-      <div class="meter"><small>Days this round</small><div class="row"><b id="days">–</b><div id="pips"></div></div></div>
-      <div class="meter" id="timer" hidden><small>Timer</small><b>0:00</b></div>
+      <div class="meter"><small>Review days</small><div class="row"><b id="days">14</b><div id="pips"></div></div></div>
+      <div class="meter haze"><small>◐ The Opacity</small><div id="moves"></div></div>
+      <div class="meter" id="timer" hidden><small>Turn timer</small><b>60</b></div>
     </div>
     <div class="actions">
       <button id="mapview" title="Zoom out to see the whole chain (M)">🗺 Map</button>
       <button id="how">How to play</button>
-      <button id="endinv" class="primary" hidden>End investigation →</button>
+      <button id="submit" class="primary">Submit ruling</button>
     </div>
   </header>
 
@@ -41,8 +41,6 @@
 
   <nav id="strip" aria-label="Suppliers found so far"></nav>
 
-  <div id="lines" class="panel"></div>
-
   <div id="logbox" class="panel">
     <button id="logtoggle">Case log ▾</button>
     <ul id="log"></ul>
@@ -50,30 +48,25 @@
 
   <section id="intro" class="overlay">
     <div class="card intro">
-      <img src="assets/logo.svg" width="56" height="56" alt="">
+      <img src="assets/logo.svg" width="60" height="60" alt="">
       <span class="casefile" id="casefile"></span>
       <h2>The <span>Opacity</span></h2>
-      <p class="goal">Clean up Northwind's battery supply chain as a team, without crossing a red line.</p>
-      <p class="lead">Northwind Mobility's new electric car launches soon. Its batteries are stuck at the border until you prove where they came from. 4 rounds · 14 review days · about 25 minutes.</p>
-      <div class="round5"><span>① Alert</span><i>›</i><span>② Room vote</span><i>›</i><span>③ Investigate</span><i>›</i><span>④ Room task</span><i>›</i><span>⑤ Results</span></div>
-      <div class="redlines"><span>⛓ Forced labour let through</span><span>💰 Launch cost</span><span>🌍 Harm moved elsewhere</span><b>If any reaches 100, everyone loses.</b></div>
-      <h4>Who's in the room? <small>Tick the teams that are here. The computer plays empty seats.</small></h4>
-      <div id="seats" class="seats"></div>
-      <div class="modes">
-        <label><input type="checkbox" id="opt-practice"> <b>Practice round</b> <small>60 s</small></label>
-        <label><input type="checkbox" id="opt-tasks"> <b>Room tasks</b></label>
-        <label><input type="checkbox" id="opt-timers"> <b>Timers</b></label>
-        <label><input type="checkbox" id="opt-hard"> <b>Hard mode</b> <small>no hints</small></label>
-        <label><input type="checkbox" id="opt-class"> <b>Projector</b> <small>big text</small></label>
+      <p class="goal">Find the bad suppliers before time runs out, without hurting the good ones.</p>
+      <p class="lead">Northwind Mobility's new electric car launches in 14 days. Its batteries are stuck at the border until you prove where they came from.</p>
+      <div class="how3">
+        <div><span>1</span><b>Fly</b><p>Your drone travels the trade routes. Click a company to fly there.</p></div>
+        <div><span>2</span><b>Investigate</b><p>Use tools to collect clues. Each costs days. New tools unlock as the case unfolds.</p></div>
+        <div><span>3</span><b>Decide</b><p><b class="c-clear">Clear</b>, <b class="c-rem">Fix it</b> or <b class="c-exc">Cut</b> each supplier. Watch out for The Opacity's tricks.</p></div>
       </div>
-      <button id="begin" class="primary big">Start →</button>
-      <p class="fine">Drag to rotate · scroll to zoom · keys 1–6 tools, A/B/C verdicts, 1–3 votes · <a href="cheatsheet.html" target="_blank">Printable cheat sheet</a> · all companies are fictional</p>
+      <div class="scorebox big"><b>Scoring</b><span class="good">+15 right</span><span class="bad">−10 wrong</span><span class="bad">−10 bad supplier you never found</span></div>
+      <div class="modes">
+        <label><input type="checkbox" id="opt-hard"> <b>Hard mode</b> <small>no "Next step" hints</small></label>
+        <label><input type="checkbox" id="opt-class"> <b>Class mode</b> <small>big text · 60-second turns · team tools · A/B/C voting</small></label>
+      </div>
+      <button id="begin" class="primary big">Start investigation →</button>
+      <p class="fine">Drag to rotate · scroll to zoom · keys 1–6 use tools, A/B/C vote · <a href="cheatsheet.html" target="_blank">Printable cheat sheet</a> · all companies are fictional</p>
     </div>
   </section>
-
-  <section id="rolecard" class="overlay" hidden></section>
-  <section id="practice" class="overlay" hidden></section>
-  <section id="phase" class="overlay" hidden></section>
 
   <div id="explain" class="xover" hidden></div>
 
@@ -81,7 +74,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
   <script src="js/scenario.js"></script>
-  <script src="js/rounds.js"></script>
   <script src="js/world.js"></script>
   <script src="js/game.js"></script>
 </body>
