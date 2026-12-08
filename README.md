@@ -24,27 +24,33 @@ The course keeps returning to one hard idea: **verifiable evidence that does not
 
 ## How to play (prototype)
 
-**Goal: find the bad suppliers before time runs out, without hurting the good ones.**
+**Goal: clean up Northwind's battery supply chain as a team, without crossing a red line.** 4 rounds, 14 review days, about 25 minutes, plus an optional 60-second scripted practice round.
 
-The supply chain is a **3D world**. You fly a drone from company to company along the trade routes; suppliers you haven't found yet hide in violet fog (The Opacity). A **Next step** box tells you what to do.
+**Every round runs the same five steps:**
 
-1. **Fly.** Click a company and your drone flies there; the camera follows it.
-2. **Investigate.** Tools use plain names, with the tech term underneath. You start with 3 (*Follow the paperwork*, *Look from space*, *Talk to workers*). The rest unlock as The Opacity plays tricks: *Who owns it?*, *Secret yes/no check* (zero-knowledge proof), *Fake photo detector* (C2PA). Each costs review days. Clues show ⚠ risk, ✓ looks OK or ? unclear.
-3. **Survive The Opacity.** A fake audit (deepfake), a copycat company (Sybil attack), auditors banned, a new label on the same goods (transshipment).
-4. **Decide.** **A · Clear**, **B · Fix it** or **C · Cut** each supplier. Scoring: +15 right, −10 wrong, −10 for a bad supplier you never found.
-5. **Debrief.** A front-page headline, a grade, badges (Fake Spotter, Copycat Catcher…), one card per supplier, and the course week behind every mechanic.
+| Step | Time | What happens |
+|---|---|---|
+| ① Alert | 20 s | The Opacity plays a trick (fake audit, copycat company, auditors banned, new label). It also **jams the tool you've used most** and says so. The room picks 1 of 3 face-down **wildcards** (common / rare / cursed / gamble). |
+| ② Room vote | 60 s | 3 options; icons show which red line each one moves. Show hands, click the winner. |
+| ③ Investigate | 2 min | Fly the drone between companies and use tools (they cost days). Give verdicts: **Clear**, **Fix it** or **Cut**. A pop-up explains every clue. |
+| ④ Room task | 45 s | Chain of custody, worker interview, fake-message vote, two-person rule to Cut (optional in setup). |
+| ⑤ Results | – | Grade stamp S–F and the three red lines. |
 
-Every game draws a random **case file** (3 versions), so the answers change.
+**Three red lines:** ⛓ Forced labour let through, 💰 Launch cost, 🌍 Harm moved elsewhere. If any reaches 100, **everyone loses**. If the team holds, each role scores its own **public and secret goals**.
 
-**In class:** tick **Class mode** for big projector text, 60-second turns, team tools (one team per tool, keys 1–6) and A/B/C voting. Tick **Hard mode** to turn off hints. Print the one-page [cheat sheet](cheatsheet.html).
+**Four roles,** each owning tools: 🏷 Northwind Brand (Follow the paperwork), 🛃 Customs Officer (Look from space, Who owns it?), ✊ Worker-Rights NGO (Talk to workers), 🔬 Tech Auditors (Secret yes/no check, Fake photo detector). The computer plays empty seats.
 
-URL options: `?demo` (plays itself), `?demo=full` (plays to the end), `?case=a|b|c`, `?class`, `?hard`.
+A **Next step** box always says what to do. Screens have at most three buttons. Every game draws a random **case file** (3 versions). Print the one-page [cheat sheet](cheatsheet.html) for class.
+
+URL options: `?demo` (plays a full game by itself), `?demo=lose` (shows the losing path), `?case=a|b|c`, `?class` (projector text), `?hard`, `?notasks`.
+
+The round structure (timed phases, room votes, team roles with secret goals, shared red lines, wildcards) was inspired by the structure of CASCADE; all content, companies and art here are original and fictional.
 
 ## Repo contents
 
 | Path | What it is |
 |---|---|
-| [`index.html`](index.html), [`js/`](js/), [`css/`](css/) | Playable 3D prototype of one level (`js/world.js` = 3D scene, `js/game.js` = rules, `js/scenario.js` = data) |
+| [`index.html`](index.html), [`js/`](js/), [`css/`](css/) | Playable 3D prototype (`js/world.js` = 3D scene, `js/game.js` = rules, `js/scenario.js` = suppliers and case files, `js/rounds.js` = rounds, roles, votes, tasks, wildcards, red lines) |
 | [`docs/game-design.md`](docs/game-design.md) | Full design: loop, tools, Opacity moves, scoring, multi-level campaign |
 | [`docs/course-map.md`](docs/course-map.md) | Every course week mapped to a mechanic or level |
 | [`docs/ideas-backlog.md`](docs/ideas-backlog.md) | Other game concepts considered for the joint class project |
