@@ -388,3 +388,27 @@ body.class-mode #days { font-size: 28px; }
   body.class-mode { --panel-w: 100%; }
 }
 @media print { .overlay, .hud, #stage, #labels { display: none; } }
+
+/* ---------- explain pop-up ---------- */
+.xover { position: fixed; inset: 0; z-index: 9; display: grid; place-items: center; padding: 20px; background: rgba(6,9,20,.45); backdrop-filter: blur(2px); }
+.xover[hidden] { display: none; }
+.xcard { width: min(520px, 100%); max-height: 88vh; overflow: auto; padding: 22px 24px 20px; border-radius: 18px; background: linear-gradient(180deg, rgba(22,30,54,.98), rgba(14,20,38,.98)); border: 1px solid var(--line-strong); border-top: 4px solid var(--clarity); box-shadow: 0 30px 80px -20px rgba(0,0,0,.85); animation: cardin .25s ease both; }
+.xcard.opacity { border-top-color: var(--haze); }
+.xcard.v-clear { border-top-color: var(--mint); } .xcard.v-remediate { border-top-color: var(--amber); } .xcard.v-exclude { border-top-color: var(--coral); }
+.xkick { display: block; color: var(--clarity); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; }
+.xcard.opacity .xkick { color: #c4b5fd; }
+.xcard h3 { margin: 4px 0 12px; font: 700 24px/1.2 "Space Grotesk", sans-serif; }
+.xresult { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; background: rgba(255,255,255,.05); border: 1px solid var(--line); margin-bottom: 12px; font-size: 15px; line-height: 1.45; }
+.xresult.red { border-color: rgba(251,113,133,.5); } .xresult.green { border-color: rgba(110,231,168,.45); }
+.xresult small { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin-bottom: 2px; }
+.xrow { margin-bottom: 10px; }
+.xrow small, .xnext small { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.xrow p { margin: 3px 0 0; font-size: 14.5px; line-height: 1.5; color: #dfe4f0; }
+.xnext { margin: 14px 0 4px; padding: 12px 14px; border-radius: 12px; background: rgba(94,234,212,.08); border: 1px dashed rgba(94,234,212,.45); }
+.xnext small { color: var(--clarity); }
+.xnext > b { display: block; margin-top: 2px; font-size: 15px; }
+.xnext p { margin: 3px 0 0; font-size: 14px; line-height: 1.45; color: #dfe4f0; }
+.xcard button.primary { display: block; width: 100%; margin-top: 14px; padding: 12px; font-size: 15px; }
+body.class-mode .xcard { width: min(720px, 100%); }
+body.class-mode .xcard h3 { font-size: 34px; }
+body.class-mode .xrow p, body.class-mode .xresult, body.class-mode .xnext p { font-size: 19px; }

@@ -43,7 +43,6 @@
     if (ns.visible) return;
     ns.visible = true;
     log(`Revealed <b>${S.nodes[id].name}</b> in Tier ${S.nodes[id].tier}.`, "reveal");
-    toast(`🔎 New supplier found: <b>${S.nodes[id].name}</b>`, "reveal");
   }
 
   function select(id) {
@@ -72,27 +71,37 @@
     state.lastEv = { id, idx: ns.evidence.length - 1 };
     log(`${tool.icon} ${tool.label} → <b>${node.name}</b>: ${clue.t}`, clue.s);
     if (has3D) W.toolFx(toolId, id, clue.s);
-    toast(`${SIG_ICON[clue.s]} <b>${SIG[clue.s]}:</b> ${clue.t}`, clue.s);
 
-    if (toolId === "trace") node.children.concat(ns.extraChildren).forEach((c) => setTimeout(() => { reveal(c); render(); }, 900));
+    const found = toolId === "trace" ? node.children.concat(ns.extraChildren).filter((c) => !state.nodes[c].visible) : [];
+    found.forEach((c) => { reveal(c); });
     if (toolId === "c2pa") {
       let caught = false;
       ns.evidence.forEach((e) => {
         if (e.fake && !e.exposed) {
           e.exposed = true; caught = true;
           log(`✓ ${S.adversaryMoves.find((m) => m.id === e.fake).exposed}`, "red");
-          toast(`🏅 You caught a fake! The audit photos were AI-generated.`, "red");
+          state.caughtNow = true;
         }
       });
       if (has3D) W.stamp(id, caught ? "FAKE" : "REAL", caught ? "#fb7185" : "#6ee7a8");
     }
-    setTimeout(afterTurn, 1300);
-    render();
+    const rows = [["What you did", `${tool.desc} It cost <b>${tool.cost} day${tool.cost > 1 ? "s" : ""}</b>, so you have <b>${state.daysLeft}</b> left.`]];
+    if (toolId === "c2pa") rows.push(["What it means", state.caughtNow
+      ? "<b>You caught a fake!</b> The 'clean' audit this supplier sent was AI-generated, so it has been crossed out. Its good news no longer counts, and the supplier was hiding something."
+      : "The documents here are genuine. Nothing was faked at this supplier, at least not yet."]);
+    else rows.push(["What it means", MEANS[clue.s]]);
+    if (found.length) rows.push(["New suppliers found", `${found.map((c) => `<b>${S.nodes[c].name}</b>`).join(", ")} ${found.length > 1 ? "were" : "was"} hiding in the fog. They're now on the map and in the bar at the bottom.`]);
+    state.caughtNow = false;
+    popup({ kicker: `${tool.icon} ${tool.label} · ${node.name}`, title: clue.s === "red" ? "You found a warning sign" : clue.s === "green" ? "Nothing wrong found here" : "No clear answer", result: { s: clue.s, t: clue.t }, rows, next: false });
+    afterTurn();
   }
 
   function afterTurn() {
     runAdversary();
     if (state.daysLeft <= 0 && !state.over) endGame("The review window has closed.");
+    // let the last pop-up of this turn carry the "what to do next" hint
+    if (popQ.length) popQ[popQ.length - 1].next = true;
+    else if (popOpen && !state.over) { const cur = $("#explain .xcard"); if (cur && !cur.querySelector(".xnext") && !settings.hard) { const st = nextStep(); cur.querySelector("#xok").insertAdjacentHTML("beforebegin", `<div class="xnext"><small>What to do next</small><b>${st.title.replace(/^Step \d · /, "")}</b><p>${st.text}</p></div>`); } }
     render();
   }
 
@@ -114,7 +123,20 @@
     }
   }
 
+  function moveEffect(mv) {
+    const tn = S.nodes[mv.target] ? S.nodes[mv.target].name : "";
+    if (mv.apply === "deepfake") return `A spotless audit was added to <b>${tn}</b>'s evidence. It says everything is fine, but it might be AI-generated. Don't trust it until you check it with the <b>✓ Fake photo detector</b>.`;
+    if (mv.apply === "spawn") return `A brand-new company, <b>${tn}</b>, just appeared on the map. Companies that pop up out of nowhere are often fronts for a supplier you'd reject. Use <b>◎ Who owns it?</b> to see who is really behind it.`;
+    if (mv.apply === "block") return `You can no longer use <b>${S.tools[mv.tool].icon} ${S.tools[mv.tool].label}</b> at <b>${tn}</b>. If you already did, your evidence still counts. Other tools, like looking from space, still work.`;
+    if (mv.apply === "evidence") return `<b>${tn}</b> sent new paperwork that looks clean. Paperwork from a supplier is a claim, not proof. Base your verdict on what your own tools found.`;
+    return "";
+  }
   function showAdversaryBanner(mv, newTools) {
+    const rows = [["What happened", mv.text], ["What it means for you", moveEffect(mv)]];
+    if (newTools.length) rows.push([`New tool${newTools.length > 1 ? "s" : ""} unlocked`, newTools.map((u) => `${S.tools[u].icon} <b>${S.tools[u].label}</b>: ${S.tools[u].desc}`).join("<br>")]);
+    rows.push(["Real-world name", `${mv.tech} (course ${mv.week})`]);
+    popup({ kicker: "◐ The Opacity fights back", title: mv.name, rows, cls: "opacity", next: false });
+    return;
     const b = $("#adversary-banner");
     const unlock = newTools.length ? `<em>New tool${newTools.length > 1 ? "s" : ""} unlocked: ${newTools.map((u) => `${S.tools[u].icon} ${S.tools[u].label}`).join(", ")}</em>` : "";
     b.innerHTML = `<span class="skull">◐</span><div><small>The Opacity strikes · ${mv.tech}</small><b>${mv.name}</b><span>${mv.text}</span>${unlock}</div>`;
@@ -127,9 +149,45 @@
     ns.verdict = ns.verdict === v ? null : v;
     state.timer = 60;
     render();
+    const nm = S.nodes[state.selected].name;
+    if (!ns.verdict) popup({ kicker: "Verdict removed", title: `${nm} has no verdict`, rows: [["What happened", "You un-picked your verdict. Pick Clear, Fix it or Cut again before you submit."]] });
+    else popup({ kicker: `Your verdict · ${nm}`, title: `${S.verdicts[v]}`, cls: "v-" + v, rows: [["What this means", VMEANS[v]], ["Scoring", "You'll find out at the end whether you were right: <b>+15</b> if right, <b>−10</b> if wrong. You can change it any time before you press <b>Submit ruling</b>."]] });
   }
 
   function endGame(reason) { state.over = true; state.endReason = reason; }
+
+  // ---------- explain pop-up: says exactly what just happened ----------
+  const MEANS = {
+    red: "<b>This is a warning sign.</b> Bad suppliers usually show one or more of these. Think about <b class='c-rem'>Fix it</b> or <b class='c-exc'>Cut</b>.",
+    green: "<b>This looks fine.</b> Good suppliers mostly show these. But one clean result is not proof, especially paperwork the supplier sent you.",
+    grey: "<b>This tool couldn't tell either way.</b> Try a different tool on this supplier."
+  };
+  const VMEANS = {
+    clear: "You believe this supplier is safe. Northwind keeps buying from them.",
+    remediate: "You believe there's a real problem, but it can be fixed. Northwind keeps the supplier and works with them to fix it (e.g. paying back recruitment fees).",
+    exclude: "You believe this supplier can't be trusted. Northwind stops buying from them. Use this for forced labour, fakes and shell companies, not for fixable problems."
+  };
+  const popQ = [];
+  let popOpen = false;
+  function popup(p) { popQ.push(p); if (!popOpen) nextPop(); }
+  function nextPop() {
+    const p = popQ.shift();
+    const el = $("#explain");
+    if (!p) { popOpen = false; el.hidden = true; return; }
+    popOpen = true;
+    const step = !settings.hard && !state.over ? nextStep() : null;
+    const next = p.next !== false && step ? `<div class="xnext"><small>What to do next</small><b>${step.title.replace(/^Step \d · /, "")}</b><p>${step.text}</p></div>` : "";
+    el.innerHTML = `<div class="xcard ${p.cls || ""}" role="dialog" aria-modal="true">
+      <small class="xkick">${p.kicker}</small><h3>${p.title}</h3>
+      ${p.result ? `<div class="xresult ${p.result.s}"><span class="sig ${p.result.s}">${SIG_ICON[p.result.s]}</span><div><small>${SIG[p.result.s]}</small>${p.result.t}</div></div>` : ""}
+      ${(p.rows || []).map(([h, t]) => `<div class="xrow"><small>${h}</small><p>${t}</p></div>`).join("")}
+      ${next}
+      <button class="primary" id="xok">Got it</button></div>`;
+    el.hidden = false;
+    $("#xok").onclick = nextPop;
+    $("#xok").focus();
+    if (params.has("demo")) setTimeout(() => { if (el.querySelector("#xok")) nextPop(); }, 2000);
+  }
 
   // ---------- coach ----------
   function nextStep() {
@@ -311,7 +369,7 @@
 
   // ---------- class-mode turn timer ----------
   setInterval(() => {
-    if (!settings.classMode || !state.started || state.over || !$("#intro").hidden) return;
+    if (!settings.classMode || !state.started || state.over || !$("#intro").hidden || popOpen) return;
     state.timer -= 1;
     if (state.timer <= 0) {
       spendDays(1);
@@ -340,8 +398,13 @@
   $("#how").onclick = () => { $("#intro").hidden = false; };
   $("#begin").onclick = () => {
     $("#intro").hidden = true;
+    const first = !state.started;
     if (!state.started) { state.started = true; state.timer = 60; if (has3D) W.start("kestrel"); }
     render();
+    if (first) popup({ kicker: "Welcome, investigator", title: "How every turn works", rows: [
+      ["The situation", `${S.brand.replace(/ \(fictional\)/, "")}'s batteries are stuck at the border. Some of the companies that made them may be using forced labour. You have <b>${S.reviewDays} days</b> to find out which ones.`],
+      ["Each turn", "<b>1.</b> Click a company (on the map or in the bar at the bottom).<br><b>2.</b> Press a tool on the right. It costs days and gives you a clue.<br><b>3.</b> A pop-up like this one explains the clue."],
+      ["To finish", "Give every company a verdict (<b class='c-clear'>Clear</b>, <b class='c-rem'>Fix it</b> or <b class='c-exc'>Cut</b>), then press <b>Submit ruling</b>."]] });
   };
   $("#mapview").onclick = () => { if (!has3D) return; W.setView(W.getView() === "overview" ? "follow" : "overview"); $("#mapview").classList.toggle("on", W.getView() === "overview"); };
   $("#logtoggle").onclick = () => $("#logbox").classList.toggle("open");
@@ -350,6 +413,7 @@
 
   document.addEventListener("keydown", (e) => {
     if (e.target.tagName === "INPUT" || state.over || !$("#intro").hidden) return;
+    if (popOpen) { if (e.key === "Enter" || e.key === "Escape" || e.key === " ") { e.preventDefault(); nextPop(); } return; }
     const k = e.key.toUpperCase();
     const avail = ["trace", "sat", "ilo", "entity", "zkp", "c2pa"].filter((t) => state.unlocked.has(t));
     if (/^[1-6]$/.test(k) && avail[+k - 1]) useTool(avail[+k - 1]);
