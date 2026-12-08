@@ -269,3 +269,122 @@ body.no3d #coach { bottom: 74px; }
 ::-webkit-scrollbar-thumb { background: rgba(255,255,255,.14); border-radius: 99px; }
 ::-webkit-scrollbar-track { background: transparent; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition: none !important; } }
+
+/* ======================================================================
+   v3: journey, simpler UI, class mode
+   ====================================================================== */
+
+/* short 3D labels */
+.label3d { padding: 4px 9px; display: flex; align-items: center; gap: 6px; }
+.label3d b { display: inline; font-size: 12px; }
+.label3d i { margin: 0; font-size: 11px; padding: 0 6px; }
+.label3d.sel b { font-size: 13px; }
+.label3d.hidden { padding: 3px 9px; }
+.label3d.hidden b { font-size: 13px; }
+
+/* Opacity banner: slim, top, auto-hides; never covers the map */
+#adversary-banner {
+  top: 96px; left: 50%; transform: translate(-50%, -10px); width: min(620px, calc(100vw - var(--panel-w) - 60px));
+  margin-left: calc(var(--panel-w) / -2 - 7px); padding: 12px 16px; gap: 12px; border-radius: 16px;
+}
+#adversary-banner.show { animation: strike2 5.5s ease forwards; }
+@keyframes strike2 {
+  0% { opacity: 0; transform: translate(-50%, -14px); }
+  6%, 88% { opacity: 1; transform: translate(-50%, 0); }
+  100% { opacity: 0; transform: translate(-50%, -10px); }
+}
+#adversary-banner b { font-size: 18px; }
+#adversary-banner span:not(.skull) { font-size: 13px; }
+#adversary-banner em { display: block; margin-top: 6px; font-style: normal; font-size: 12.5px; font-weight: 600; color: var(--clarity); }
+.skull { flex: 0 0 44px; height: 44px; font-size: 22px; }
+
+#toast { top: auto; bottom: 70px; left: calc((100vw - var(--panel-w) - 28px) / 2 + 14px); max-width: min(520px, 50vw); }
+
+/* HUD extras */
+#moves { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+#moves b { color: var(--haze); } #moves b.quiet { color: rgba(167,139,250,.6); font-weight: 500; }
+#moves span { color: var(--haze); text-shadow: 0 0 10px rgba(167,139,250,.8); letter-spacing: 2px; }
+#timer b { font: 700 22px/1 "Space Grotesk", sans-serif; color: var(--amber); }
+#timer.low b { color: var(--coral); animation: tick 1s steps(2) infinite; }
+@keyframes tick { 50% { opacity: .4; } }
+#mapview.on { border-color: var(--clarity); color: var(--clarity); }
+
+/* tools, keys, locked hint, scoring */
+kbd { display: none; font: 700 11px/1 "Space Grotesk", sans-serif; padding: 3px 6px; border-radius: 6px; background: rgba(255,255,255,.1); color: var(--muted); }
+.locked { font-size: 12px; color: var(--haze); padding: 8px 10px; border: 1px dashed rgba(167,139,250,.35); border-radius: 10px; }
+.scorebox { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 14px; padding: 9px 12px; border-radius: 11px; background: rgba(255,255,255,.04); border: 1px solid var(--line); font-size: 12px; }
+.scorebox b { font-size: 10.5px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); }
+.scorebox.big { justify-content: center; font-size: 14px; margin: 0 0 18px; }
+
+/* colour-blind-safe clue icons */
+.sig { flex: 0 0 22px; height: 22px; display: grid; place-items: center; border-radius: 7px; font-size: 12px; font-weight: 700; }
+.sig.red { background: rgba(251,113,133,.18); color: var(--coral); }
+.sig.green { background: rgba(110,231,168,.16); color: var(--mint); }
+.sig.grey { background: rgba(135,146,168,.2); color: #c3cad8; }
+
+/* intro */
+.casefile { display: inline-block; margin-top: 6px; font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--haze); background: rgba(167,139,250,.12); padding: 3px 10px; border-radius: 99px; }
+.card.intro h2 { margin: 6px 0 4px; }
+.goal { font: 600 21px/1.35 "Space Grotesk", sans-serif; margin: 0 auto 8px; max-width: 640px; color: #fff; }
+.lead { font-size: 15px; color: var(--muted); margin-bottom: 18px; }
+.modes { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 18px; }
+.modes label { display: flex; align-items: center; gap: 7px; padding: 8px 12px; border-radius: 12px; background: rgba(255,255,255,.04); border: 1px solid var(--line); cursor: pointer; font-size: 13px; }
+.modes small { color: var(--muted); }
+.modes input { accent-color: var(--clarity); width: 16px; height: 16px; }
+.team { display: inline-block; margin-top: 8px; font-size: 12px; font-weight: 700; color: var(--amber); }
+
+/* debrief: headline, badges, one card per supplier */
+.card.debrief { width: min(1000px, 100%); }
+.paper { padding: 18px 22px; border-radius: 14px; margin-bottom: 18px; background: #f4efe4; color: #1a1712; font-family: Georgia, "Times New Roman", serif; box-shadow: 0 10px 30px -10px rgba(0,0,0,.6); transform: rotate(-0.6deg); }
+.paper small { font: 700 11px/1 Inter, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #8a1c1c; }
+.paper.good small { color: #136c3c; } .paper.mixed small { color: #8a5a00; }
+.paper h2 { font: 700 30px/1.15 Georgia, serif; margin: 6px 0; color: #111; }
+.paper p { margin: 0; font-size: 15px; color: #3b3529; }
+.gradeRow h3 { margin: 2px 0; font-size: 22px; }
+.badges { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 4px; }
+.badge { display: grid; grid-template-columns: auto 1fr; gap: 0 10px; align-items: center; padding: 10px 14px; border-radius: 14px; background: linear-gradient(135deg, rgba(251,191,92,.16), rgba(251,191,92,.05)); border: 1px solid rgba(251,191,92,.4); }
+.badge span { grid-row: span 2; font-size: 26px; }
+.badge b { font-size: 14px; color: var(--amber); } .badge small { color: #d8cdb4; font-size: 12px; }
+.rcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 10px; }
+.rcard { padding: 14px; border-radius: 14px; background: rgba(255,255,255,.04); border: 1px solid var(--line); border-top: 3px solid var(--slate); }
+.rcard.ok { border-top-color: var(--mint); } .rcard.no { border-top-color: var(--coral); }
+.rtop { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.rtop b { font-size: 15px; } .pts { font: 700 16px "Space Grotesk", sans-serif; }
+.rcard.ok .pts { color: var(--mint); } .rcard.no .pts { color: var(--coral); }
+.rrow { display: grid; grid-template-columns: auto auto auto auto; justify-content: start; align-items: center; gap: 6px 8px; margin: 8px 0; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.rcard p { margin: 0; font-size: 13px; color: #cfd6e4; }
+details.weeks { margin-top: 18px; columns: auto; }
+details.weeks summary { cursor: pointer; color: var(--muted); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; }
+details.weeks ul { columns: 2; font-size: 13px; color: #cfd6e4; }
+.again { display: flex; align-items: center; gap: 14px; margin-top: 18px; color: var(--muted); font-size: 13px; }
+.again .big { margin-top: 0; }
+
+/* ---------- class / projector mode ---------- */
+body.class-mode { font-size: 17px; --panel-w: 500px; }
+body.class-mode kbd { display: inline-block; font-size: 14px; padding: 4px 8px; background: rgba(94,234,212,.15); color: var(--clarity); }
+body.class-mode #inspector h2 { font-size: 28px; }
+body.class-mode .sub { font-size: 16px; }
+body.class-mode h4 { font-size: 13px; }
+body.class-mode .tool { padding: 11px 12px; }
+body.class-mode .tname { font-size: 18px; }
+body.class-mode .tname small { font-size: 13px; }
+body.class-mode .tcost { font-size: 14px; }
+body.class-mode .ev { font-size: 16px; }
+body.class-mode .verdict { position: relative; padding: 16px 8px 12px; }
+body.class-mode .verdict b { font-size: 20px; }
+body.class-mode .verdict small { font-size: 12.5px; }
+body.class-mode .verdict kbd { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); font-size: 18px; padding: 4px 12px; background: var(--ink); border: 1px solid var(--line-strong); }
+body.class-mode #coach { width: 520px; } body.class-mode #coach h3 { font-size: 22px; } body.class-mode #coach p { font-size: 17px; }
+body.class-mode .label3d b { font-size: 15px; } body.class-mode .label3d i { font-size: 13px; }
+body.class-mode .chip { font-size: 15px; }
+body.class-mode #toast { font-size: 17px; max-width: 640px; }
+body.class-mode #adversary-banner b { font-size: 24px; } body.class-mode #adversary-banner span:not(.skull) { font-size: 16px; }
+body.class-mode .scorebox { font-size: 14px; }
+body.class-mode #days { font-size: 28px; }
+
+@media (max-width: 900px) {
+  #adversary-banner { margin-left: 0; width: 92vw; top: 120px; }
+  #toast { left: 50%; bottom: auto; top: 140px; max-width: 92vw; }
+  body.class-mode { --panel-w: 100%; }
+}
+@media print { .overlay, .hud, #stage, #labels { display: none; } }

@@ -22,9 +22,11 @@
     </div>
     <div class="meters">
       <div class="meter"><small>Review days</small><div class="row"><b id="days">14</b><div id="pips"></div></div></div>
-      <div class="meter haze"><small>The Opacity's moves</small><div id="moves"></div></div>
+      <div class="meter haze"><small>◐ The Opacity</small><div id="moves"></div></div>
+      <div class="meter" id="timer" hidden><small>Turn timer</small><b>60</b></div>
     </div>
     <div class="actions">
+      <button id="mapview" title="Zoom out to see the whole chain (M)">🗺 Map</button>
       <button id="how">How to play</button>
       <button id="submit" class="primary">Submit ruling</button>
     </div>
@@ -46,16 +48,23 @@
 
   <section id="intro" class="overlay">
     <div class="card intro">
-      <img src="assets/logo.svg" width="64" height="64" alt="">
+      <img src="assets/logo.svg" width="60" height="60" alt="">
+      <span class="casefile" id="casefile"></span>
       <h2>The <span>Opacity</span></h2>
-      <p class="lead">A shipment of EV battery packs is stuck at the border. Somewhere upstream, hidden in the fog, there may be <b>forced labour</b>. You have <b>14 days</b> to find out.</p>
+      <p class="goal">Find the bad suppliers before time runs out, without hurting the good ones.</p>
+      <p class="lead">Northwind Mobility's new electric car launches in 14 days. Its batteries are stuck at the border until you prove where they came from.</p>
       <div class="how3">
-        <div><span>1</span><b>Explore</b><p>Click a building. Use <b>⛓ Follow the paperwork</b> to clear the fog and reveal deeper suppliers.</p></div>
-        <div><span>2</span><b>Investigate</b><p>Each tool is a real technology from class: satellites, ownership checks, worker interviews, private proofs. Each costs days.</p></div>
-        <div><span>3</span><b>Decide</b><p>Mark each supplier <b class="c-clear">Clear</b>, <b class="c-rem">Remediate</b> or <b class="c-exc">Exclude</b>. Watch out: <b class="c-haze">The Opacity</b> fights back with fakes and shell companies.</p></div>
+        <div><span>1</span><b>Fly</b><p>Your drone travels the trade routes. Click a company to fly there.</p></div>
+        <div><span>2</span><b>Investigate</b><p>Use tools to collect clues. Each costs days. New tools unlock as the case unfolds.</p></div>
+        <div><span>3</span><b>Decide</b><p><b class="c-clear">Clear</b>, <b class="c-rem">Fix it</b> or <b class="c-exc">Cut</b> each supplier. Watch out for The Opacity's tricks.</p></div>
+      </div>
+      <div class="scorebox big"><b>Scoring</b><span class="good">+15 right</span><span class="bad">−10 wrong</span><span class="bad">−10 bad supplier you never found</span></div>
+      <div class="modes">
+        <label><input type="checkbox" id="opt-hard"> <b>Hard mode</b> <small>no "Next step" hints</small></label>
+        <label><input type="checkbox" id="opt-class"> <b>Class mode</b> <small>big text · 60-second turns · team tools · A/B/C voting</small></label>
       </div>
       <button id="begin" class="primary big">Start investigation →</button>
-      <p class="fine">Drag to rotate · scroll to zoom · a <b>Next step</b> box always tells you what to do. All companies are fictional.</p>
+      <p class="fine">Drag to rotate · scroll to zoom · keys 1–6 use tools, A/B/C vote · <a href="cheatsheet.html" target="_blank">Printable cheat sheet</a> · all companies are fictional</p>
     </div>
   </section>
 

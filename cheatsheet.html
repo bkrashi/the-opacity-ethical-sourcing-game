@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Opacity · Cheat sheet</title>
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <style>
+    @page { size: letter; margin: 12mm; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 13px/1.45 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; color: #141824; background: #eef1f6; }
+    .sheet { max-width: 8.1in; margin: 20px auto; background: #fff; padding: 26px 30px; border-radius: 10px; box-shadow: 0 8px 30px rgba(0,0,0,.12); }
+    header { display: flex; align-items: center; gap: 14px; border-bottom: 3px solid #14b8a6; padding-bottom: 12px; margin-bottom: 14px; }
+    header img { width: 48px; height: 48px; }
+    h1 { margin: 0; font-size: 26px; letter-spacing: .01em; }
+    h1 span { color: #7c3aed; }
+    .goal { margin: 2px 0 0; font-size: 15px; font-weight: 600; }
+    h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .14em; color: #0f766e; margin: 16px 0 6px; }
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .steps div { border: 1px solid #d7dde8; border-radius: 8px; padding: 9px 11px; }
+    .steps b { display: block; font-size: 14px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #e3e7ef; vertical-align: top; }
+    th { font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em; color: #5b6476; }
+    td.ic { font-size: 16px; width: 26px; text-align: center; }
+    td small { color: #5b6476; }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .v { display: flex; gap: 8px; align-items: baseline; margin-bottom: 6px; }
+    .pill { font-weight: 700; padding: 1px 9px; border-radius: 99px; font-size: 12px; white-space: nowrap; }
+    .clear { background: #d1fae5; color: #065f46; } .fix { background: #fef3c7; color: #92400e; } .cut { background: #ffe4e6; color: #9f1239; }
+    .score { display: flex; gap: 14px; font-weight: 600; }
+    .good { color: #047857; } .bad { color: #be123c; }
+    ul { margin: 4px 0; padding-left: 18px; }
+    footer { margin-top: 14px; font-size: 11px; color: #5b6476; border-top: 1px solid #e3e7ef; padding-top: 8px; display: flex; justify-content: space-between; }
+    .print { display: block; margin: 0 auto 20px; font: 600 14px Inter, sans-serif; padding: 10px 18px; border-radius: 10px; border: 0; background: #14b8a6; color: #04201d; cursor: pointer; }
+    @media print { body { background: #fff; } .sheet { box-shadow: none; margin: 0; padding: 0; max-width: none; } .print { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="sheet">
+    <header>
+      <img src="assets/logo.svg" alt="">
+      <div>
+        <h1>The <span>Opacity</span> · cheat sheet</h1>
+        <p class="goal">Goal: find the bad suppliers before time runs out, without hurting the good ones.</p>
+      </div>
+    </header>
+
+    <p>A shipment of electric-car batteries for <b>Northwind Mobility</b> (fictional) is held at the border. You have <b>14 review days</b> to check the supply chain behind it. Every game is a different case file, so the answers change.</p>
+
+    <h2>How to play</h2>
+    <div class="steps">
+      <div><b>1 · Fly</b>Click a company. Your drone flies there along the trade routes.</div>
+      <div><b>2 · Investigate</b>Use a tool to get a clue: ⚠ risk, ✓ looks OK, or ? unclear. Each tool costs days.</div>
+      <div><b>3 · Decide</b>Give every supplier a verdict, then press <b>Submit ruling</b>.</div>
+    </div>
+
+    <h2>The 6 tools <small style="text-transform:none;letter-spacing:0;color:#5b6476">(you start with the first 3; the rest unlock during the game)</small></h2>
+    <table>
+      <tr><th></th><th>Tool</th><th>What it does</th><th>Cost</th><th>Course week</th></tr>
+      <tr><td class="ic">⛓</td><td><b>Follow the paperwork</b><br><small>Traceability ledger</small></td><td>Shows who supplies this company. The only way to clear the fog and go deeper.</td><td>1 day</td><td>7, 9</td></tr>
+      <tr><td class="ic">⊙</td><td><b>Look from space</b><br><small>Satellite imagery</small></td><td>Checks the site exists and matches its claims. Can't see inside.</td><td>2 days</td><td>4</td></tr>
+      <tr><td class="ic">✚</td><td><b>Talk to workers</b><br><small>ILO forced-labour indicators</small></td><td>Strongest evidence, if you're allowed in.</td><td>2 days</td><td>3, 7</td></tr>
+      <tr><td class="ic">◎</td><td><b>Who owns it?</b><br><small>Entity resolution</small></td><td>Owners, directors, addresses. Catches shell companies.</td><td>1 day</td><td>7, 10</td></tr>
+      <tr><td class="ic">∅</td><td><b>Secret yes/no check</b><br><small>Zero-knowledge proof</small></td><td>Supplier proves it's not on the restricted list without opening its books. Proves only that.</td><td>1 day</td><td>10</td></tr>
+      <tr><td class="ic">✓</td><td><b>Fake photo detector</b><br><small>Content credentials (C2PA)</small></td><td>Tells real audit photos from AI-generated fakes.</td><td>1 day</td><td>13</td></tr>
+    </table>
+
+    <div class="two">
+      <div>
+        <h2>The 3 verdicts</h2>
+        <div class="v"><span class="pill clear">A · Clear</span>Safe. Keep buying.</div>
+        <div class="v"><span class="pill fix">B · Fix it</span>Keep them, but fix the problem together (remediate).</div>
+        <div class="v"><span class="pill cut">C · Cut</span>Remove them from the chain (exclude).</div>
+        <h2>Scoring</h2>
+        <div class="score"><span class="good">+15 right</span><span class="bad">−10 wrong</span><span class="bad">−10 bad supplier never found</span></div>
+        <p style="margin:6px 0 0">Watch the consequences: cutting off people who could be helped, or dropping a good supplier, shows up in the final headline.</p>
+      </div>
+      <div>
+        <h2>The Opacity fights back</h2>
+        <p style="margin:0 0 4px">The supply chain's ability to hide. As days pass it plays tricks, such as:</p>
+        <ul>
+          <li><b>Fake audit</b> (deepfake, Week 13)</li>
+          <li><b>Copycat company</b> (Sybil attack, Week 12)</li>
+          <li><b>Auditors banned</b> (counter-policy, Week 3)</li>
+          <li><b>New label, same goods</b> (transshipment, Weeks 2, 7)</li>
+        </ul>
+        <h2>Running it in class</h2>
+        <ul>
+          <li>Tick <b>Class mode</b>: big text, 60-second turns, team tools.</li>
+          <li>Split the room into 6 teams, one per tool. Only that team may call its tool.</li>
+          <li>Vote on verdicts by show of hands: <b>A / B / C</b> (keyboard keys work too; 1–6 for tools).</li>
+          <li>Round 2: tick <b>Hard mode</b> to switch off hints.</li>
+        </ul>
+      </div>
+    </div>
+    <footer><span>Beyond the Brand: Harnessing Emerging Technology in Ethical Sourcing · NYU SPS · Fall 2026</span><span>bkrashi.github.io/the-opacity-ethical-sourcing-game</span></footer>
+  </div>
+  <button class="print" onclick="window.print()">Print this sheet</button>
+</body>
+</html>

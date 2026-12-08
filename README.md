@@ -24,15 +24,21 @@ The course keeps returning to one hard idea: **verifiable evidence that does not
 
 ## How to play (prototype)
 
-The supply chain is a **3D world**. Suppliers you haven't found yet are hidden in violet fog (The Opacity). A **Next step** box always tells you what to do.
+**Goal: find the bad suppliers before time runs out, without hurting the good ones.**
 
-1. **Explore.** Click a building (drag to rotate, scroll to zoom). Use **⛓ Follow the paperwork** to clear the fog and reveal the next tier.
-2. **Investigate.** Each tool is a course technology and costs review days: satellite beam, ownership check, worker interviews, private (zero-knowledge) proof, content-credential check.
-3. **Survive The Opacity.** As days pass it strikes back: a deepfaked audit, a shell company that rises out of the fog, blocked auditors, a relabelled origin.
-4. **Decide.** Mark each supplier **Clear**, **Remediate** (keep, but fix it) or **Exclude**.
-5. **Debrief.** You get a grade, the consequences of your choices, and the course week behind every mechanic.
+The supply chain is a **3D world**. You fly a drone from company to company along the trade routes; suppliers you haven't found yet hide in violet fog (The Opacity). A **Next step** box tells you what to do.
 
-Tip for class: add `?demo` to the URL to watch the game play its first moves by itself.
+1. **Fly.** Click a company and your drone flies there; the camera follows it.
+2. **Investigate.** Tools use plain names, with the tech term underneath. You start with 3 (*Follow the paperwork*, *Look from space*, *Talk to workers*). The rest unlock as The Opacity plays tricks: *Who owns it?*, *Secret yes/no check* (zero-knowledge proof), *Fake photo detector* (C2PA). Each costs review days. Clues show ⚠ risk, ✓ looks OK or ? unclear.
+3. **Survive The Opacity.** A fake audit (deepfake), a copycat company (Sybil attack), auditors banned, a new label on the same goods (transshipment).
+4. **Decide.** **A · Clear**, **B · Fix it** or **C · Cut** each supplier. Scoring: +15 right, −10 wrong, −10 for a bad supplier you never found.
+5. **Debrief.** A front-page headline, a grade, badges (Fake Spotter, Copycat Catcher…), one card per supplier, and the course week behind every mechanic.
+
+Every game draws a random **case file** (3 versions), so the answers change.
+
+**In class:** tick **Class mode** for big projector text, 60-second turns, team tools (one team per tool, keys 1–6) and A/B/C voting. Tick **Hard mode** to turn off hints. Print the one-page [cheat sheet](cheatsheet.html).
+
+URL options: `?demo` (plays itself), `?demo=full` (plays to the end), `?case=a|b|c`, `?class`, `?hard`.
 
 ## Repo contents
 
@@ -44,6 +50,7 @@ Tip for class: add `?demo` to the URL to watch the game play its first moves by 
 | [`docs/ideas-backlog.md`](docs/ideas-backlog.md) | Other game concepts considered for the joint class project |
 | [`docs/prior-work.md`](docs/prior-work.md) | My earlier course builds and how they plug in as levels |
 | [`docs/roadmap.md`](docs/roadmap.md) | Plan for moving into the shared lab repo |
+| [`cheatsheet.html`](cheatsheet.html) | Printable one-page cheat sheet for class |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | How classmates can add a level, tool or Opacity move |
 | [`AI_USAGE.md`](AI_USAGE.md) | Generative AI attribution, as the syllabus requires |
 

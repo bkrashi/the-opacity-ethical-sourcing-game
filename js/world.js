@@ -1,5 +1,7 @@
 // 3D supply-chain world for The Opacity (three.js r147, loaded as a classic script).
 // The game logic (game.js) talks to this file only through window.World.
+// An investigator drone flies along the trade routes from company to company;
+// the camera chases it, then circles the company while you work there.
 (function () {
   "use strict";
   const W = (window.World = { ok: false });
@@ -11,16 +13,19 @@
     clarity: 0x5eead4, haze: 0xa78bfa, mint: 0x6ee7a8, amber: 0xfbbf5c, coral: 0xfb7185, slate: 0x8792a8
   };
   const VERDICT_COL = { clear: C.mint, remediate: C.amber, exclude: C.coral };
+  const VERDICT_ICON = { clear: "✓", remediate: "↻", exclude: "✕" };
 
-  let renderer, scene, camera, clock, ray, mouse, container, labelsEl, onPick;
+  let S, renderer, scene, camera, clock, ray, mouse, container, labelsEl, onPick, onArrive;
   const N = {};            // id -> node3d
-  const links = {};        // "a>b" -> link
+  const links = {};        // "child>parent" -> link
+  const adj = {};          // visible route graph: id -> Set(ids)
   let effects = [];
   let shake = 0;
   let hovered = null, selectedId = null;
-  let fogLevel = 1;        // 1 = fully opaque world, 0 = clear
-  const cam = { theta: 0.55, phi: 0.92, r: 23, target: new T.Vector3(0, 0, 0), want: new T.Vector3(0, 0, 0), rWant: 23 };
-  let drag = null, idle = 0, intro = 0;
+  let fogLevel = 1;
+  let view = "follow";     // follow | overview
+  const cam = { theta: 1.2, phi: 0.95, r: 30, target: new T.Vector3(8, 0, 0), want: new T.Vector3(), rWant: 13, thetaWant: 1.2, phiWant: 0.95 };
+  let drag = null, userOrbit = 0;
 
   // ---------- helpers ----------
   function radialTexture(inner, outer) {
@@ -28,14 +33,14 @@
     const g = c.getContext("2d"); const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
     gr.addColorStop(0, inner); gr.addColorStop(1, outer);
     g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
-    const t = new T.CanvasTexture(c); return t;
+    return new T.CanvasTexture(c);
   }
   const FOG_TEX = radialTexture("rgba(255,255,255,0.9)", "rgba(255,255,255,0)");
 
   function textTexture(text, color, size, bg) {
     const c = document.createElement("canvas"); const g = c.getContext("2d");
     g.font = `700 ${size}px "Space Grotesk", Inter, sans-serif`;
-    const w = Math.ceil(g.measureText(text).width) + size; c.width = w; c.height = size * 1.7;
+    c.width = Math.ceil(g.measureText(text).width) + size; c.height = size * 1.7;
     g.font = `700 ${size}px "Space Grotesk", Inter, sans-serif`;
     if (bg) { g.fillStyle = bg; roundRect(g, 0, 0, c.width, c.height, size * 0.4); g.fill(); }
     g.fillStyle = color; g.textBaseline = "middle"; g.textAlign = "center";
@@ -47,13 +52,11 @@
     g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
     g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
   }
-  function mat(color, extra) {
-    return new T.MeshStandardMaterial(Object.assign({ color, roughness: 0.55, metalness: 0.25 }, extra || {}));
-  }
+  function mat(color, extra) { return new T.MeshStandardMaterial(Object.assign({ color, roughness: 0.55, metalness: 0.25 }, extra || {})); }
   function edged(mesh, color, opacity) {
-    const e = new T.LineSegments(new T.EdgesGeometry(mesh.geometry, 25),
-      new T.LineBasicMaterial({ color: color || C.clarity, transparent: true, opacity: opacity == null ? 0.35 : opacity }));
-    mesh.add(e); return mesh;
+    mesh.add(new T.LineSegments(new T.EdgesGeometry(mesh.geometry, 25),
+      new T.LineBasicMaterial({ color: color || C.clarity, transparent: true, opacity: opacity == null ? 0.35 : opacity })));
+    return mesh;
   }
   function add(parent, geo, material, x, y, z, edgeCol) {
     const m = new T.Mesh(geo, material); m.position.set(x || 0, y || 0, z || 0);
@@ -61,6 +64,9 @@
     parent.add(m); return m;
   }
   const ease = (t) => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
+  const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  function lerpAngle(a, b, t) { const d = ((((b - a + Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) - Math.PI; return a + d * t; }
+  const shortName = (name) => name.split(" ")[0];
 
   // ---------- buildings ----------
   function building(kind) {
@@ -80,10 +86,7 @@
     } else if (kind === "refinery") {
       add(g, new T.BoxGeometry(1.5, 0.8, 1.1), body, -0.15, 0.4, 0);
       add(g, new T.CylinderGeometry(0.42, 0.42, 0.9, 20), body2, 0.75, 0.45, 0.25);
-      for (let i = 0; i < 2; i++) {
-        const ch = add(g, new T.CylinderGeometry(0.11, 0.15, 1.8, 12), body2, -0.5 + i * 0.5, 0.9, -0.3);
-        ch.userData.smoke = true;
-      }
+      for (let i = 0; i < 2; i++) add(g, new T.CylinderGeometry(0.11, 0.15, 1.8, 12), body2, -0.5 + i * 0.5, 0.9, -0.3);
       g.userData.smokers = [new T.Vector3(-0.5, 1.85, -0.3), new T.Vector3(0, 1.85, -0.3)];
     } else if (kind === "mine") {
       add(g, new T.CylinderGeometry(0.5, 1.2, 0.7, 8, 1), body, 0, 0.35, 0);
@@ -114,11 +117,62 @@
     let k = 0;
     for (let x = 0; x < 3; x++) for (let z = 0; z < 2; z++) for (let y = 0; y < 1 + ((x + z) % 2); y++)
       add(g, new T.BoxGeometry(0.85, 0.42, 0.42), mat(cols[k++ % cols.length], { roughness: 0.7 }), -0.95 + x * 0.95, 0.47 + y * 0.44, -0.4 + z * 0.8, 0xffffff);
-    // customs gate
     add(g, new T.BoxGeometry(0.12, 1.6, 0.12), mat(C.body2), -1.5, 0.8, -1.1);
     add(g, new T.BoxGeometry(0.12, 1.6, 0.12), mat(C.body2), -1.5, 0.8, 1.1);
     add(g, new T.BoxGeometry(0.14, 0.14, 2.4), mat(C.coral, { emissive: C.coral, emissiveIntensity: 0.6 }), -1.5, 1.6, 0, false);
     return g;
+  }
+
+  // ---------- the investigator drone ----------
+  const drone = { g: null, rotors: [], light: null, ring: null, path: null, t: 0, dur: 1, at: "port", dest: null, pos: new T.Vector3(), dir: new T.Vector3(-1, 0, 0), hoverA: 0, low: 0 };
+  function makeDrone() {
+    const g = new T.Group();
+    const shell = mat(0xe6fffb, { emissive: C.clarity, emissiveIntensity: 0.55, metalness: 0.6, roughness: 0.25 });
+    const body = new T.Mesh(new T.SphereGeometry(0.26, 24, 16), shell); body.scale.set(1, 0.5, 1.25); g.add(body);
+    const eye = new T.Mesh(new T.SphereGeometry(0.07, 12, 12), new T.MeshBasicMaterial({ color: 0xffffff })); eye.position.set(0, -0.02, 0.3); g.add(eye);
+    for (let i = 0; i < 4; i++) {
+      const a = Math.PI / 4 + (i * Math.PI) / 2;
+      const arm = new T.Mesh(new T.BoxGeometry(0.5, 0.04, 0.06), mat(0x9fb0d0)); arm.position.set(Math.cos(a) * 0.3, 0.02, Math.sin(a) * 0.3); arm.rotation.y = -a; g.add(arm);
+      const rotor = new T.Mesh(new T.TorusGeometry(0.15, 0.025, 6, 24), new T.MeshBasicMaterial({ color: C.clarity }));
+      rotor.rotation.x = Math.PI / 2; rotor.position.set(Math.cos(a) * 0.52, 0.06, Math.sin(a) * 0.52); g.add(rotor);
+      const blade = new T.Mesh(new T.BoxGeometry(0.26, 0.01, 0.04), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.6 }));
+      blade.position.copy(rotor.position); g.add(blade); drone.rotors.push(blade);
+    }
+    const ring = new T.Mesh(new T.RingGeometry(0.2, 0.32, 32), new T.MeshBasicMaterial({ color: C.clarity, transparent: true, opacity: 0.5, side: T.DoubleSide }));
+    ring.rotation.x = Math.PI / 2; ring.position.y = -0.25; g.add(ring); drone.ring = ring;
+    const light = new T.PointLight(C.clarity, 1.6, 7); light.position.y = -0.3; g.add(light); drone.light = light;
+    scene.add(g); drone.g = g;
+  }
+  function nodePos(id) { return id === "port" ? W._portPos : N[id].g.position; }
+  function route(from, to) {
+    if (from === to) return [from];
+    const prev = { [from]: null }; const q = [from];
+    while (q.length) {
+      const cur = q.shift(); if (cur === to) break;
+      (adj[cur] || new Set()).forEach((nx) => { if (!(nx in prev)) { prev[nx] = cur; q.push(nx); } });
+    }
+    if (!(to in prev)) return [from, to];
+    const out = []; for (let c = to; c != null; c = prev[c]) out.unshift(c);
+    return out;
+  }
+  function legPoints(a, b) {
+    const pa = nodePos(a), pb = nodePos(b);
+    const p0 = pa.clone().setY(2.4), p2 = pb.clone().setY(2.4);
+    const mid = p0.clone().add(p2).multiplyScalar(0.5); mid.y = 3.6;
+    return new T.QuadraticBezierCurve3(p0, mid, p2).getPoints(24);
+  }
+  function flyTo(id) {
+    if (!drone.g || drone.dest === id || (drone.at === id && !drone.path)) return;
+    const from = drone.path ? drone.dest : drone.at;
+    const hops = route(from, id);
+    let pts = [drone.pos.clone()];
+    for (let i = 0; i < hops.length - 1; i++) pts = pts.concat(legPoints(hops[i], hops[i + 1]).slice(i === 0 ? 1 : 1));
+    const dest = nodePos(id).clone(); dest.y = 2.6;
+    pts.push(dest);
+    const curve = new T.CatmullRomCurve3(pts, false, "centripetal");
+    drone.path = curve; drone.t = 0; drone.dest = id;
+    drone.dur = Math.min(4.2, Math.max(1.3, curve.getLength() / 7));
+    if (view === "overview") view = "follow";
   }
 
   // ---------- nodes ----------
@@ -127,46 +181,38 @@
     g.position.set(def.pos[0], 0, def.pos[1]);
     const plat = add(g, new T.CylinderGeometry(1.35, 1.5, 0.28, 6), mat(C.plat), 0, 0.14, 0, C.clarity);
     const b = building(def.kind); b.position.y = 0.28; b.scale.set(1, 0.001, 1); b.visible = false; g.add(b);
-
     const ring = new T.Mesh(new T.TorusGeometry(1.75, 0.06, 8, 64), new T.MeshBasicMaterial({ color: C.clarity, transparent: true, opacity: 0 }));
     ring.rotation.x = Math.PI / 2; ring.position.y = 0.06; g.add(ring);
     const sel = new T.Mesh(new T.RingGeometry(1.95, 2.1, 6), new T.MeshBasicMaterial({ color: C.clarity, transparent: true, opacity: 0, side: T.DoubleSide }));
     sel.rotation.x = -Math.PI / 2; sel.position.y = 0.03; g.add(sel);
-    const beacon = new T.Mesh(new T.SphereGeometry(0.16, 16, 16), new T.MeshBasicMaterial({ color: C.coral }));
-    beacon.position.y = 3.0; beacon.visible = false; g.add(beacon);
+    const beacon = new T.Mesh(new T.OctahedronGeometry(0.17), new T.MeshBasicMaterial({ color: C.coral }));
+    beacon.position.y = 3.4; beacon.visible = false; g.add(beacon);
     const hit = new T.Mesh(new T.CylinderGeometry(1.6, 1.6, 3, 8), new T.MeshBasicMaterial({ visible: false }));
     hit.position.y = 1.2; hit.userData.id = id; g.add(hit);
-
     const fog = [];
     for (let i = 0; i < 9; i++) {
       const s = new T.Sprite(new T.SpriteMaterial({ map: FOG_TEX, color: C.haze, transparent: true, opacity: 0.32, depthWrite: false }));
       const a = Math.random() * Math.PI * 2, rr = Math.random() * 1.1;
       s.userData.base = new T.Vector3(Math.cos(a) * rr, 0.6 + Math.random() * 1.4, Math.sin(a) * rr);
       s.userData.phase = Math.random() * 10;
-      s.position.copy(s.userData.base);
       const sc = 2.2 + Math.random() * 1.6; s.scale.set(sc, sc, 1);
       g.add(s); fog.push(s);
     }
-
     const label = document.createElement("button");
     label.className = "label3d"; label.onclick = () => onPick && onPick(id);
     labelsEl.appendChild(label);
-
     scene.add(g);
     N[id] = { id, def, g, plat, b, ring, sel, beacon, hit, fog, label, shown: false, revealT: -1, exists: !def.spawned, dome: null, labelKey: "" };
     if (def.spawned) g.visible = false;
   }
 
-  function linkKey(a, b) { return a + ">" + b; }
   function makeLink(from, to, color) {
-    // from = upstream, to = downstream; goods flow from -> to
     const p0 = from.clone().setY(0.55), p2 = to.clone().setY(0.55);
     const mid = p0.clone().add(p2).multiplyScalar(0.5); mid.y = 1.9;
     const curve = new T.QuadraticBezierCurve3(p0, mid, p2);
     const geo = new T.TubeGeometry(curve, 48, 0.035, 6, false);
     const tube = new T.Mesh(geo, new T.MeshBasicMaterial({ color: color || C.clarity, transparent: true, opacity: 0.55 }));
-    geo.setDrawRange(0, 0);
-    scene.add(tube);
+    geo.setDrawRange(0, 0); scene.add(tube);
     const dots = [];
     for (let i = 0; i < 4; i++) {
       const d = new T.Mesh(new T.SphereGeometry(0.07, 10, 10), new T.MeshBasicMaterial({ color: 0xffffff }));
@@ -174,12 +220,13 @@
     }
     return { curve, tube, geo, dots, grow: 0, total: geo.index.count };
   }
+  function connect(a, b) { (adj[a] = adj[a] || new Set()).add(b); (adj[b] = adj[b] || new Set()).add(a); }
 
   // ---------- public API ----------
   W.init = function (el, labels, opts) {
     try {
-      container = el; labelsEl = labels; onPick = opts.onPick;
-      renderer = new T.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+      container = el; labelsEl = labels; onPick = opts.onPick; onArrive = opts.onArrive; S = opts.scenario;
+      renderer = new T.WebGLRenderer({ antialias: true, powerPreference: "high-performance", preserveDrawingBuffer: /[?&]tick/.test(location.search) });
       if (!renderer.getContext()) return false;
     } catch (e) { return false; }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -188,21 +235,18 @@
     scene = new T.Scene();
     scene.background = new T.Color(C.ink);
     scene.fog = new T.FogExp2(C.ink, 0.02);
-    camera = new T.PerspectiveCamera(42, 1, 0.1, 200);
+    camera = new T.PerspectiveCamera(42, 1, 0.1, 300);
     clock = new T.Clock(); ray = new T.Raycaster(); mouse = new T.Vector2(-9, -9);
 
     scene.add(new T.HemisphereLight(0x9fb8ff, 0x0b1020, 0.9));
     const sun = new T.DirectionalLight(0xffffff, 1.1); sun.position.set(6, 12, 8); scene.add(sun);
     const tealLight = new T.PointLight(C.clarity, 1.2, 18); tealLight.position.set(9, 4, 0); scene.add(tealLight);
-    const hazeLight = new T.PointLight(C.haze, 1.4, 22); hazeLight.position.set(-8, 4, 0); scene.add(hazeLight);
-    W._haze = hazeLight;
+    W._haze = new T.PointLight(C.haze, 1.4, 22); W._haze.position.set(-8, 4, 0); scene.add(W._haze);
 
     const ground = new T.Mesh(new T.PlaneGeometry(400, 400), mat(C.ground, { roughness: 1, metalness: 0 }));
     ground.rotation.x = -Math.PI / 2; scene.add(ground);
     const grid = new T.GridHelper(120, 120, C.clarity, 0x1a2442);
     grid.material.transparent = true; grid.material.opacity = 0.18; grid.position.y = 0.005; scene.add(grid);
-
-    // tier lane labels on the ground
     [["TIER 1 · ASSEMBLY", 6.5], ["TIER 2 · CELLS", 2], ["TIER 3 · MATERIALS", -2.6], ["TIER 4 · RAW", -7.2]].forEach(([txt, x]) => {
       const t = textTexture(txt, "rgba(154,163,186,0.55)", 44);
       const m = new T.Mesh(new T.PlaneGeometry(t.aspect * 0.55, 0.55), new T.MeshBasicMaterial({ map: t.tex, transparent: true, depthWrite: false }));
@@ -211,51 +255,55 @@
     const portG = port(); portG.position.set(11, 0, 0); scene.add(portG);
     W._portPos = new T.Vector3(11, 0, 0);
     const portLabel = document.createElement("div"); portLabel.className = "label3d port";
-    portLabel.innerHTML = `<b>Detained shipment</b><small>VoltCell battery packs</small>`; labelsEl.appendChild(portLabel);
-    W._portLabel = portLabel;
+    portLabel.innerHTML = `<b>⚓ Your shipment</b>`; labelsEl.appendChild(portLabel); W._portLabel = portLabel;
 
-    const S = window.SCENARIO;
     for (const [id, def] of Object.entries(S.nodes)) makeNode(id, def);
-    links["kestrel>port"] = makeLink(N.kestrel.g.position, W._portPos);
+    links["kestrel>port"] = makeLink(N.kestrel.g.position, W._portPos); connect("kestrel", "port");
 
-    // interaction
+    makeDrone();
+    drone.pos.copy(W._portPos).setY(2.6); drone.g.position.copy(drone.pos);
+
     const cv = renderer.domElement;
     cv.addEventListener("pointermove", (e) => {
       const r = cv.getBoundingClientRect();
       mouse.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
       if (drag) {
-        cam.theta -= (e.clientX - drag.x) * 0.005; cam.phi = Math.min(1.35, Math.max(0.35, cam.phi - (e.clientY - drag.y) * 0.004));
-        drag.moved += Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y); drag.x = e.clientX; drag.y = e.clientY; idle = 0;
+        cam.thetaWant -= (e.clientX - drag.x) * 0.005; cam.phiWant = Math.min(1.35, Math.max(0.35, cam.phiWant - (e.clientY - drag.y) * 0.004));
+        cam.theta = cam.thetaWant; cam.phi = cam.phiWant;
+        drag.moved += Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y); drag.x = e.clientX; drag.y = e.clientY; userOrbit = 4;
       }
     });
     cv.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY, moved: 0 }; });
-    window.addEventListener("pointerup", () => {
-      if (drag && drag.moved < 6 && hovered && onPick) onPick(hovered);
-      drag = null;
-    });
-    cv.addEventListener("wheel", (e) => { e.preventDefault(); cam.rWant = Math.min(32, Math.max(11, cam.rWant + e.deltaY * 0.012)); idle = 0; }, { passive: false });
+    window.addEventListener("pointerup", () => { if (drag && drag.moved < 6 && hovered && onPick) onPick(hovered); drag = null; });
+    cv.addEventListener("wheel", (e) => { e.preventDefault(); cam.rWant = Math.min(34, Math.max(7, cam.rWant + e.deltaY * 0.012)); userOrbit = 4; }, { passive: false });
     window.addEventListener("resize", resize);
     resize();
     W.ok = true;
-    renderer.setAnimationLoop(loop);
+    if (/[?&]tick/.test(location.search)) setInterval(() => loop(0.05), 50); // test mode: timer-driven frames
+    else renderer.setAnimationLoop(() => loop());
     return true;
   };
 
   function resize() {
     const w = container.clientWidth, h = container.clientHeight;
     renderer.setSize(w, h, false);
-    // keep the world centred in the space left of the side panel
     const panel = document.getElementById("inspector");
     const off = w > 900 && panel ? panel.offsetWidth + 28 : 0;
     camera.aspect = (w + off) / h;
     if (off) camera.setViewOffset(w + off, h, off, 0, w, h); else camera.clearViewOffset();
     camera.updateProjectionMatrix();
   }
+  W.resize = () => renderer && resize();
 
-  W.intro = function () { intro = 0.0001; cam.r = 44; cam.phi = 0.5; cam.theta = 1.6; };
+  W.setView = function (v) {
+    view = v;
+    if (v === "overview") { cam.rWant = 27; cam.phiWant = 0.82; }
+    else { cam.rWant = 11; cam.phiWant = 1.0; }
+  };
+  W.getView = () => view;
+  W.debug = () => ({ frames: W._frames || 0, t: +drone.t.toFixed(2), dur: +drone.dur.toFixed(2), at: drone.at, flying: !!drone.path, dest: drone.dest, x: +drone.pos.x.toFixed(1), z: +drone.pos.z.toFixed(1) });
 
   W.sync = function (state) {
-    const S = window.SCENARIO;
     selectedId = state.selected;
     let shownCount = 0, total = 0;
     for (const [id, n] of Object.entries(N)) {
@@ -265,40 +313,37 @@
       if (n.def.spawned && ns.visible && !n.exists) { n.exists = true; n.g.visible = true; n.g.scale.set(0.01, 0.01, 0.01); n.spawnT = 0; }
       if (ns.visible && !n.shown) { n.shown = true; n.revealT = 0; n.b.visible = true; }
       if (n.shown) shownCount++;
-      // verdict ring
       n.ring.material.color.setHex(ns.verdict ? VERDICT_COL[ns.verdict] : C.clarity);
       n.ring.userData.want = ns.verdict ? 0.95 : 0;
-      // risk beacon
-      const reds = ns.evidence.filter((e) => e.s === "red").length;
-      n.beacon.visible = n.shown && reds > 0;
-      // blocked dome
+      const reds = ns.evidence.filter((e) => e.s === "red" && !(e.fake && e.exposed)).length;
+      n.beacon.visible = n.shown && reds > 0 && !ns.verdict;
       if (ns.blocked.size && !n.dome) {
         n.dome = new T.Mesh(new T.SphereGeometry(1.9, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2),
-          new T.MeshBasicMaterial({ color: C.haze, wireframe: true, transparent: true, opacity: 0.0 }));
+          new T.MeshBasicMaterial({ color: C.haze, wireframe: true, transparent: true, opacity: 0 }));
         n.g.add(n.dome);
       }
-      // label
-      const key = [n.shown, ns.verdict, reds, id === selectedId, ns.used.size].join("|");
+      const isSel = id === selectedId;
+      const key = [n.shown, ns.verdict, reds, isSel].join("|");
       if (key !== n.labelKey) {
         n.labelKey = key;
-        n.label.className = "label3d" + (id === selectedId ? " sel" : "") + (n.shown ? "" : " hidden") + (n.def.spawned ? " sybil" : "");
-        n.label.innerHTML = n.shown
-          ? `<b>${n.def.name}</b><small>${n.def.role}</small>${ns.verdict ? `<i class="v-${ns.verdict}">${S.verdicts[ns.verdict]}</i>` : reds ? `<i class="risk">${reds} risk</i>` : ""}`
-          : `<b>? Hidden</b><small>Tier ${n.def.tier}</small>`;
+        n.label.className = "label3d" + (isSel ? " sel" : "") + (n.shown ? "" : " hidden") + (n.def.spawned ? " sybil" : "") + (ns.verdict ? " v-" + ns.verdict : "");
+        const status = ns.verdict ? `<i class="v-${ns.verdict}">${VERDICT_ICON[ns.verdict]}</i>` : reds ? `<i class="risk">⚠${reds > 1 ? reds : ""}</i>` : "";
+        n.label.innerHTML = n.shown ? `<b>${isSel ? n.def.name : shortName(n.def.name)}</b>${status}` : `<b>?</b>`;
         n.label.disabled = !n.shown;
+        n.label.title = n.shown ? `${n.def.name} · ${n.def.role}` : "Hidden supplier";
       }
-      // links from children
       const kids = n.def.children.concat(ns.extraChildren || []);
       kids.forEach((k) => {
         if (!state.nodes[k].visible || !ns.visible) return;
-        const key2 = linkKey(k, id);
-        if (!links[key2]) links[key2] = makeLink(N[k].g.position, n.g.position, S.nodes[k].spawned ? C.haze : C.clarity);
+        const key2 = k + ">" + id;
+        if (!links[key2]) { links[key2] = makeLink(N[k].g.position, n.g.position, S.nodes[k].spawned ? C.haze : C.clarity); connect(k, id); }
       });
     }
     fogLevel = 1 - shownCount / Math.max(1, total);
   };
 
-  W.focus = function (id) { selectedId = id; idle = 0; };
+  W.focus = function (id) { selectedId = id; userOrbit = 0; flyTo(id); };
+  W.start = function (id) { cam.r = 30; cam.rWant = 11; flyTo(id || "kestrel"); };
 
   // ---------- effects ----------
   function fx(update, life) { effects.push({ t: 0, life, update }); }
@@ -308,6 +353,7 @@
     const n = N[id]; if (!n) return;
     const p = n.g.position.clone();
     const col = signal === "red" ? C.coral : signal === "green" ? C.mint : C.clarity;
+    drone.low = 1.2;
     if (tool === "sat") {
       const beam = new T.Mesh(new T.ConeGeometry(1.7, 10, 32, 1, true), new T.MeshBasicMaterial({ color: C.clarity, transparent: true, opacity: 0, side: T.DoubleSide, depthWrite: false, blending: T.AdditiveBlending }));
       beam.position.copy(p).setY(5); scene.add(beam);
@@ -319,7 +365,7 @@
         fade(beam, Math.sin(Math.min(1, t / 2.2) * Math.PI) * 0.22);
         sat.position.x = p.x - 4 + t * 3.6;
         scan.position.y = 0.2 + ((t * 1.6) % 2.6); scan.material.opacity = Math.max(0, 1 - t / 2.4);
-        if (t >= 2.4) { scene.remove(beam, sat, scan); }
+        if (t >= 2.4) scene.remove(beam, sat, scan);
       }, 2.4);
     } else if (tool === "entity") {
       for (let i = 0; i < 3; i++) {
@@ -335,15 +381,13 @@
       const sh = new T.Mesh(new T.IcosahedronGeometry(1.9, 1), new T.MeshBasicMaterial({ color: col, wireframe: true, transparent: true }));
       sh.position.copy(p).setY(1.1); scene.add(sh);
       fx((t) => { sh.rotation.y = t * 1.6; sh.rotation.x = t * 0.6; sh.scale.setScalar(ease(t * 2)); fade(sh, t < 2 ? 0.8 : Math.max(0, 0.8 - (t - 2) * 0.8)); if (t >= 3) scene.remove(sh); }, 3);
-      stamp(p, signal === "red" ? "NO PROOF" : "PROOF ✓", signal === "red" ? "#fb7185" : "#6ee7a8");
+      stamp(p, signal === "red" ? "NO" : "YES ✓", signal === "red" ? "#fb7185" : "#6ee7a8");
     } else if (tool === "c2pa") {
-      // handled via stamp() calls from game (real vs fake)
       const sc = new T.Mesh(new T.PlaneGeometry(2.6, 0.06), new T.MeshBasicMaterial({ color: C.clarity, transparent: true, side: T.DoubleSide }));
       sc.position.copy(p).setY(0.3); scene.add(sc);
       fx((t) => { sc.position.y = 0.3 + Math.abs(Math.sin(t * 2.4)) * 2.4; sc.lookAt(camera.position.x, sc.position.y, camera.position.z); fade(sc, Math.max(0, 1 - t / 2)); if (t >= 2) scene.remove(sc); }, 2);
     } else if (tool === "trace") {
-      const kids = n.def.children;
-      kids.forEach((k, i) => {
+      n.def.children.forEach((k) => {
         const q = N[k].g.position.clone();
         for (let j = 0; j < 6; j++) {
           const d = new T.Mesh(new T.SphereGeometry(0.09, 8, 8), new T.MeshBasicMaterial({ color: C.clarity }));
@@ -353,26 +397,24 @@
         }
       });
     }
-    if (signal === "red") bump(n);
+    if (signal === "red") n.bumpT = 0;
   };
 
   function stamp(p, text, color) {
     const t = textTexture(text, color, 64, "rgba(11,16,32,0.85)");
     const s = new T.Sprite(new T.SpriteMaterial({ map: t.tex, transparent: true, depthTest: false }));
-    s.position.copy(p).setY(3.4); scene.add(s);
+    s.position.copy(p).setY(4); scene.add(s);
     fx((tt) => {
-      const k = ease(tt * 3); s.scale.set(t.aspect * 0.9 * k, 0.9 * k, 1);
-      s.position.y = 3.4 + tt * 0.3; s.material.opacity = tt < 2.2 ? 1 : Math.max(0, 1 - (tt - 2.2) * 2);
+      const k = ease(tt * 3); s.scale.set(t.aspect * 0.8 * k, 0.8 * k, 1);
+      s.position.y = 4 + tt * 0.3; s.material.opacity = tt < 2.2 ? 1 : Math.max(0, 1 - (tt - 2.2) * 2);
       if (tt >= 2.8) scene.remove(s);
     }, 2.8);
   }
   W.stamp = function (id, text, color) { if (N[id]) stamp(N[id].g.position.clone(), text, color); };
 
-  function bump(n) { n.bumpT = 0; }
-
   W.opacityFx = function (move) {
     const n = N[move.target]; if (!n) return;
-    shake = 0.5;
+    shake = 0.45;
     const p = n.g.position.clone();
     for (let i = 0; i < 26; i++) {
       const s = new T.Sprite(new T.SpriteMaterial({ map: FOG_TEX, color: C.haze, transparent: true, opacity: 0.6, depthWrite: false }));
@@ -380,33 +422,68 @@
       s.position.copy(p).setY(1); scene.add(s);
       fx((t) => { s.position.copy(p).setY(1).addScaledVector(dir, t * 4); const sc = 1.5 + t * 3; s.scale.set(sc, sc, 1); s.material.opacity = Math.max(0, 0.6 - t * 0.3); if (t >= 2) scene.remove(s); }, 2);
     }
-    const labels = { deepfake: "FAKE AUDIT?", sybil: "NEW SUPPLIER", counter: "ACCESS DENIED", relabel: "ORIGIN: VN" };
-    stamp(p, labels[move.id] || move.name, "#c4b5fd");
-    selectedId = selectedId || move.target;
   };
 
   // ---------- frame loop ----------
-  function loop() {
-    const dt = Math.min(0.05, clock.getDelta()); const time = clock.elapsedTime;
-    idle += dt;
+  let simTime = 0;
+  function loop(fixedDt) {
+    W._frames = (W._frames || 0) + 1;
+    const dt = typeof fixedDt === "number" ? fixedDt : Math.min(0.12, clock.getDelta());
+    simTime += dt; const time = simTime;
+    userOrbit = Math.max(0, userOrbit - dt);
 
-    // camera
-    if (intro > 0) { intro += dt; const k = ease(intro / 2.8); cam.r = 44 - (44 - cam.rWant) * k; cam.phi = 0.5 + (0.92 - 0.5) * k; cam.theta = 1.6 - (1.6 - 0.55) * k; if (intro > 2.8) intro = 0; }
-    if (idle > 6 && !drag && intro === 0) cam.theta += dt * 0.025;
-    cam.r += (cam.rWant - cam.r) * Math.min(1, dt * 4);
-    const focus = selectedId && N[selectedId] ? N[selectedId].g.position : null;
-    cam.want.set(focus ? focus.x * 0.3 + 1.5 : 1.5, 0, focus ? focus.z * 0.25 : 0);
-    cam.target.lerp(cam.want, Math.min(1, dt * 2.5));
+    // drone travel
+    if (drone.path) {
+      drone.t = Math.min(1, drone.t + dt / drone.dur);
+      const u = easeInOut(drone.t);
+      const np = drone.path.getPointAt(u);
+      const d = np.clone().sub(drone.pos); d.y = 0;
+      if (d.lengthSq() > 1e-6) drone.dir.lerp(d.normalize(), Math.min(1, dt * 8));
+      drone.pos.copy(np);
+      if (Math.random() < dt * 40) trail(drone.pos);
+      if (drone.t >= 1) {
+        drone.at = drone.dest; drone.path = null; drone.dest = null; drone.hoverA = Math.atan2(drone.dir.z, drone.dir.x) + Math.PI;
+        if (onArrive) onArrive(drone.at);
+        arrivalPulse(nodePos(drone.at));
+      }
+    } else if (drone.at && drone.at !== "port") {
+      drone.hoverA += dt * 0.7;
+      const c = nodePos(drone.at);
+      drone.low = Math.max(0, drone.low - dt * 0.5);
+      const target = new T.Vector3(c.x + Math.cos(drone.hoverA) * 1.9, 2.6 - drone.low, c.z + Math.sin(drone.hoverA) * 1.9);
+      const d = target.clone().sub(drone.pos); d.y = 0;
+      if (d.lengthSq() > 1e-6) drone.dir.lerp(d.normalize(), Math.min(1, dt * 3));
+      drone.pos.lerp(target, Math.min(1, dt * 2.5));
+    }
+    drone.g.position.copy(drone.pos); drone.g.position.y += Math.sin(time * 3) * 0.07;
+    drone.g.rotation.y = Math.atan2(drone.dir.x, drone.dir.z);
+    drone.g.rotation.z = drone.path ? -0.15 : 0;
+    drone.rotors.forEach((r, i) => (r.rotation.y = time * 30 + i));
+    drone.ring.material.opacity = 0.3 + Math.sin(time * 4) * 0.2;
+
+    // camera: chase the drone while it flies, circle the company while it works
+    let focus;
+    if (view === "overview") { focus = new T.Vector3(1.5, 0, 0); cam.thetaWant += dt * 0.03; }
+    else if (drone.path) {
+      focus = drone.pos.clone().setY(0.6);
+      if (!userOrbit) { cam.thetaWant = Math.atan2(-drone.dir.x, -drone.dir.z) + 0.5; cam.rWant = 11.5; cam.phiWant = 1.02; }
+    } else {
+      focus = (drone.at && drone.at !== "port" ? nodePos(drone.at) : W._portPos).clone();
+      if (!userOrbit) cam.thetaWant += dt * 0.08;
+    }
+    cam.want.copy(focus);
+    cam.target.lerp(cam.want, Math.min(1, dt * (drone.path ? 4 : 2)));
+    cam.theta = lerpAngle(cam.theta, cam.thetaWant, Math.min(1, dt * (drone.path ? 1.6 : 2.5)));
+    cam.phi += (cam.phiWant - cam.phi) * Math.min(1, dt * 2);
+    cam.r += (cam.rWant - cam.r) * Math.min(1, dt * 1.8);
     const sp = Math.sin(cam.phi);
-    camera.position.set(cam.target.x + cam.r * sp * Math.sin(cam.theta), cam.r * Math.cos(cam.phi), cam.target.z + cam.r * sp * Math.cos(cam.theta));
+    camera.position.set(cam.target.x + cam.r * sp * Math.sin(cam.theta), cam.target.y + cam.r * Math.cos(cam.phi), cam.target.z + cam.r * sp * Math.cos(cam.theta));
     if (shake > 0) { camera.position.x += (Math.random() - 0.5) * shake; camera.position.y += (Math.random() - 0.5) * shake; shake = Math.max(0, shake - dt * 0.8); }
-    camera.lookAt(cam.target.x, 0.8, cam.target.z);
+    camera.lookAt(cam.target.x, cam.target.y + 0.8, cam.target.z);
 
-    // world fog thins as you reveal more of the chain
     scene.fog.density += ((0.006 + fogLevel * 0.016) - scene.fog.density) * Math.min(1, dt * 1.5);
     W._haze.intensity = 0.6 + fogLevel * 1.6 + Math.sin(time * 1.3) * 0.2;
 
-    // nodes
     for (const n of Object.values(N)) {
       if (!n.exists) continue;
       if (n.spawnT != null && n.spawnT < 1) { n.spawnT = Math.min(1, n.spawnT + dt * 1.2); n.g.scale.setScalar(ease(n.spawnT)); }
@@ -415,35 +492,26 @@
         const ph = s.userData.phase + time * 0.4;
         const out = n.shown ? ease(n.revealT) : 0;
         s.position.set(s.userData.base.x * (1 + out * 3) + Math.sin(ph) * 0.25, s.userData.base.y + Math.cos(ph * 0.8) * 0.15 + out * 1.5, s.userData.base.z * (1 + out * 3) + Math.cos(ph) * 0.25);
-        s.material.opacity = 0.32 * (1 - out);
-        s.visible = s.material.opacity > 0.01;
+        s.material.opacity = 0.32 * (1 - out); s.visible = s.material.opacity > 0.01;
       });
       n.ring.material.opacity += ((n.ring.userData.want || 0) - n.ring.material.opacity) * Math.min(1, dt * 5);
       const isSel = n.id === selectedId, isHover = n.id === hovered;
       n.sel.material.opacity += ((isSel ? 0.9 : isHover && n.shown ? 0.35 : 0) - n.sel.material.opacity) * Math.min(1, dt * 8);
       n.sel.rotation.z += dt * 0.4;
-      n.plat.material.emissive = n.plat.material.emissive || new T.Color();
       n.plat.material.emissive.setHex(isSel ? 0x0f3b38 : 0x000000);
-      if (n.beacon.visible) { const k = 0.8 + Math.sin(time * 5) * 0.25; n.beacon.scale.setScalar(k); n.beacon.position.y = 3.0 + Math.sin(time * 2) * 0.08; }
-      if (n.bumpT != null && n.bumpT < 1) { n.bumpT += dt * 2.5; const k = Math.sin(n.bumpT * Math.PI * 3) * (1 - n.bumpT) * 0.12; n.b.position.x = k; }
+      if (n.beacon.visible) { n.beacon.rotation.y += dt * 2; n.beacon.position.y = 3.4 + Math.sin(time * 2) * 0.1; }
+      if (n.bumpT != null && n.bumpT < 1) { n.bumpT += dt * 2.5; n.b.position.x = Math.sin(n.bumpT * Math.PI * 3) * (1 - n.bumpT) * 0.12; }
       if (n.dome) { n.dome.material.opacity += (0.45 - n.dome.material.opacity) * dt; n.dome.rotation.y += dt * 0.15; }
-      // refinery smoke
       if (n.shown && n.b.userData.smokers && Math.random() < dt * 6) smoke(n);
     }
 
-    // links grow + goods flow
     for (const l of Object.values(links)) {
-      if (l.grow < 1) { l.grow = Math.min(1, l.grow + dt * 0.8); l.geo.setDrawRange(0, Math.floor(l.total * l.grow / 3) * 3); }
-      l.dots.forEach((d) => {
-        d.visible = l.grow >= 1; d.userData.t = (d.userData.t + dt * 0.18) % 1;
-        d.position.copy(l.curve.getPoint(d.userData.t));
-      });
+      if (l.grow < 1) { l.grow = Math.min(1, l.grow + dt * 0.8); l.geo.setDrawRange(0, Math.floor((l.total * l.grow) / 3) * 3); }
+      l.dots.forEach((d) => { d.visible = l.grow >= 1; d.userData.t = (d.userData.t + dt * 0.18) % 1; d.position.copy(l.curve.getPoint(d.userData.t)); });
     }
 
-    // effects
     effects = effects.filter((e) => { e.t += dt; e.update(e.t); return e.t < e.life; });
 
-    // hover
     ray.setFromCamera(mouse, camera);
     const hits = ray.intersectObjects(Object.values(N).filter((n) => n.exists && n.shown).map((n) => n.hit));
     hovered = hits.length ? hits[0].object.userData.id : null;
@@ -453,6 +521,16 @@
     placeLabels();
   }
 
+  function trail(p) {
+    const s = new T.Sprite(new T.SpriteMaterial({ map: FOG_TEX, color: C.clarity, transparent: true, opacity: 0.5, depthWrite: false, blending: T.AdditiveBlending }));
+    s.position.copy(p); s.scale.set(0.5, 0.5, 1); scene.add(s);
+    fx((t) => { const k = 1 - t / 0.9; s.material.opacity = 0.5 * k; s.scale.setScalar(0.5 * k + 0.05); if (t >= 0.9) scene.remove(s); }, 0.9);
+  }
+  function arrivalPulse(p) {
+    const r = new T.Mesh(new T.RingGeometry(1.2, 1.45, 48), new T.MeshBasicMaterial({ color: C.clarity, transparent: true, side: T.DoubleSide }));
+    r.rotation.x = -Math.PI / 2; r.position.copy(p).setY(0.1); scene.add(r);
+    fx((t) => { r.scale.setScalar(1 + t * 2); r.material.opacity = Math.max(0, 1 - t); if (t >= 1) scene.remove(r); }, 1);
+  }
   function smoke(n) {
     const pts = n.b.userData.smokers; const src = pts[Math.floor(Math.random() * pts.length)];
     const s = new T.Sprite(new T.SpriteMaterial({ map: FOG_TEX, color: 0x9aa3ba, transparent: true, opacity: 0.35, depthWrite: false }));
@@ -465,15 +543,15 @@
   function place(el, pos, yOff) {
     v.copy(pos).setY(yOff).project(camera);
     const w = container.clientWidth, h = container.clientHeight;
-    if (v.z > 1) { el.style.display = "none"; return; }
+    if (v.z > 1 || Math.abs(v.x) > 1.2 || Math.abs(v.y) > 1.2) { el.style.display = "none"; return; }
     el.style.display = "";
     el.style.transform = `translate(-50%, -100%) translate(${(v.x * 0.5 + 0.5) * w}px, ${(-v.y * 0.5 + 0.5) * h}px)`;
   }
   function placeLabels() {
     for (const n of Object.values(N)) {
       if (!n.exists) { n.label.style.display = "none"; continue; }
-      place(n.label, n.g.position, n.shown ? 3.5 : 2.6);
+      place(n.label, n.g.position, n.shown ? 3.0 : 2.4);
     }
-    place(W._portLabel, W._portPos, 2.4);
+    place(W._portLabel, W._portPos, 2.2);
   }
 })();
